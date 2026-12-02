@@ -1,0 +1,9 @@
+# Decision records
+
+This folder holds the decision records for the platform. Issue #1 adds the folder, the template and the first record.
+
+To add a record, copy [template.md](template.md), give it the next number and add it to the table.
+
+| ADR | Status |
+| --- | --- |
+| [0001: Local cluster first](0001-local-cluster-first.md) | Accepted |
