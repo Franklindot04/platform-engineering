@@ -1,0 +1,66 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 43.0.0
+    helm:
+      # The chart's CRDs serve the kubernetesCRD provider, which is disabled.
+      skipCrds: true
+      valuesObject:
+        providers:
+          kubernetesCRD:
+            enabled: false
+          kubernetesIngress:
+            enabled: true
+          kubernetesGateway:
+            enabled: true
+        gatewayClass:
+          enabled: true
+          name: traefik
+        gateway:
+          enabled: false
+        api:
+          dashboard: false
+        ports:
+          web:
+            port: 8000
+            hostPort: 80
+          websecure:
+            port: 8443
+            hostPort: 443
+        service:
+          spec:
+            type: ClusterIP
+        deployment:
+          replicas: 1
+        # A new pod cannot start while the old one holds the host ports.
+        updateStrategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxUnavailable: 1
+            maxSurge: 0
+        nodeSelector:
+          ingress-ready: "true"
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,6 +1,20 @@
 configs:
   cm:
     timeout.reconciliation: 60s
+    # Sync waves on child Applications wait for health only if Argo CD reports it.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil then
+        if obj.status.health ~= nil then
+          hs.status = obj.status.health.status
+          if obj.status.health.message ~= nil then
+            hs.message = obj.status.health.message
+          end
+        end
+      end
+      return hs
   params:
     # The UI is reached through kubectl port-forward on 127.0.0.1.
     server.insecure: true
@@ -23,9 +37,9 @@ repoServer:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
-    limits:
       memory: 256Mi
+    limits:
+      memory: 512Mi
 
 server:
   resources:
