@@ -7,3 +7,4 @@ To add a record, copy [template.md](template.md), give it the next number and ad
 | ADR | Status |
 | --- | --- |
 | [0001: Local cluster first](0001-local-cluster-first.md) | Accepted |
+| [0002: Argo CD over Flux](0002-argo-cd-over-flux.md) | Accepted |
