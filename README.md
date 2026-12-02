@@ -8,7 +8,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | --- | --- | --- |
 | 1 | Set up repo layout and README (#1) | Done |
 | 2 | Add pull request checks (#2) | Done |
-| 3 | Create a local cluster with kind (#3) | Planned |
+| 3 | Create a local cluster with kind (#3) | Done |
 | 4 | Bootstrap Argo CD (#4) | Planned |
 | 5 | Add platform add-ons through GitOps (#5) | Planned |
 | 6 | Add the first service template (#6) | Planned |
@@ -39,19 +39,23 @@ The checks are:
 - `shellcheck`: shell scripts
 - `check-links`: relative links in Markdown files point to existing paths
 
+## Local setup
+
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md).
+
 ## Repo layout
 
-Except for `docs/adr` and `scripts`, each folder holds only a README for now.
+Except for `docs`, `docs/adr`, `platform` and `scripts`, each folder holds only a README for now.
 
 - [docs/adr](docs/adr): decision records (#1)
-- [platform](platform): cluster bootstrap and kind config (planned, #3 and #4)
+- [platform](platform): kind config (#3), Argo CD bootstrap (planned, #4)
 - [gitops](gitops): Argo CD applications (planned, #4 and #5)
 - [templates](templates): service templates (planned, #6)
 - [policies](policies): Kyverno policies and tests (planned, #8)
 - [observability](observability): metrics, logs, traces and dashboards (planned, #9)
 - [portal](portal): developer portal (planned, #10)
 - [infrastructure](infrastructure): Terraform for the cloud environment (planned, #11)
-- [scripts](scripts): link check (#2), cluster scripts (planned, #3)
+- [scripts](scripts): link check (#2), cluster scripts (#3)
 
 ## Decisions
 
