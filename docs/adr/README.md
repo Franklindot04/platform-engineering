@@ -8,3 +8,4 @@ To add a record, copy [template.md](template.md), give it the next number and ad
 | --- | --- |
 | [0001: Local cluster first](0001-local-cluster-first.md) | Accepted |
 | [0002: Argo CD over Flux](0002-argo-cd-over-flux.md) | Accepted |
+| [0003: Traefik with Gateway API](0003-traefik-with-gateway-api.md) | Accepted |
