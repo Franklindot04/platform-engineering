@@ -1,0 +1,22 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+crash.log
+
+# Cluster credentials
+*.kubeconfig
+kubeconfig
+
+# Build output and dependencies
+node_modules/
+dist/
+
+# macOS
+.DS_Store
