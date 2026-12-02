@@ -10,7 +10,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 2 | Add pull request checks (#2) | Done |
 | 3 | Create a local cluster with kind (#3) | Done |
 | 4 | Bootstrap Argo CD (#4) | Done |
-| 5 | Add platform add-ons through GitOps (#5) | Planned |
+| 5 | Add platform add-ons through GitOps (#5) | Done |
 | 6 | Add the first service template (#6) | Planned |
 | 7 | Build, scan and sign images (#7) | Planned |
 | 8 | Enforce cluster policies (#8) | Planned |
@@ -41,7 +41,7 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md).
 
 ## Repo layout
 
@@ -49,7 +49,7 @@ Except for `docs`, `docs/adr`, `gitops`, `platform` and `scripts`, each folder h
 
 - [docs/adr](docs/adr): decision records (#1)
 - [platform](platform): kind config (#3), Argo CD values (#4)
-- [gitops](gitops): root application and child applications (#4); add-ons planned (#5)
+- [gitops](gitops): root application and child applications (#4), add-ons (#5)
 - [templates](templates): service templates (planned, #6)
 - [policies](policies): Kyverno policies and tests (planned, #8)
 - [observability](observability): metrics, logs, traces and dashboards (planned, #9)
