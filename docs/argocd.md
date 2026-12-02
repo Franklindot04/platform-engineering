@@ -64,9 +64,18 @@ Argo CD serves the UI without TLS. The port-forward listens on 127.0.0.1 only.
 
 1. Add one Application file per component under `gitops/apps`.
 2. Add the file name to [gitops/apps/kustomization.yaml](../gitops/apps/kustomization.yaml).
-3. If the application reads from this repo, add the label `follow-root-branch: "true"`. Leave it out when `targetRevision` is a Helm chart version.
+3. If the application reads from this repo, add the label `follow-root-branch: "true"`. Leave it out when the application uses a Helm chart or another repo.
+4. If it must sync before or after other applications, set a sync wave.
 
 When an Application file is removed, root deletes the Application. The resources it deployed stay in the cluster.
+
+## Sync waves
+
+The annotation `argocd.argoproj.io/sync-wave` sets the order. Lower numbers sync first, and the default is 0. Root waits until every application in a wave is healthy before it starts the next one. The order is in [add-ons](addons.md#sync-order).
+
+Argo CD does not report health for Application resources by default. [platform/argocd/values.yaml](../platform/argocd/values.yaml) adds the health check from the Argo CD docs, so root can wait. The check reads the health of the child application. It does not read its sync status.
+
+The health check is part of the Argo CD installation. On a cluster that was bootstrapped without it, run `scripts/argocd-bootstrap.sh` again.
 
 ## What is turned off
 
