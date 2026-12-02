@@ -7,7 +7,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | Stage | Issue | Status |
 | --- | --- | --- |
 | 1 | Set up repo layout and README (#1) | Done |
-| 2 | Add pull request checks (#2) | Planned |
+| 2 | Add pull request checks (#2) | Done |
 | 3 | Create a local cluster with kind (#3) | Planned |
 | 4 | Bootstrap Argo CD (#4) | Planned |
 | 5 | Add platform add-ons through GitOps (#5) | Planned |
@@ -19,9 +19,29 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 11 | Add a cloud environment with Terraform (#11) | Planned |
 | 12 | Write the walkthrough and prepare v1.0.0 (#12) | Planned |
 
+## Checks
+
+The same checks run on every pull request and locally, through pre-commit. To run them locally:
+
+1. Install [pre-commit](https://pre-commit.com).
+2. Run `pre-commit install` once. The checks then run on each commit.
+3. Run `pre-commit run --all-files` to check the whole repo.
+
+The checks are:
+
+- `trailing-whitespace`: no trailing whitespace, except Markdown line breaks
+- `end-of-file-fixer`: files end with one newline
+- `check-yaml`: YAML files parse
+- `check-merge-conflict`: no merge conflict markers
+- `mixed-line-ending`: LF line endings
+- `yamllint`: YAML style, using [.yamllint.yml](.yamllint.yml)
+- `actionlint`: GitHub Actions workflows
+- `shellcheck`: shell scripts
+- `check-links`: relative links in Markdown files point to existing paths
+
 ## Repo layout
 
-Except for `docs/adr`, each folder holds only a README for now.
+Except for `docs/adr` and `scripts`, each folder holds only a README for now.
 
 - [docs/adr](docs/adr): decision records (#1)
 - [platform](platform): cluster bootstrap and kind config (planned, #3 and #4)
@@ -31,7 +51,7 @@ Except for `docs/adr`, each folder holds only a README for now.
 - [observability](observability): metrics, logs, traces and dashboards (planned, #9)
 - [portal](portal): developer portal (planned, #10)
 - [infrastructure](infrastructure): Terraform for the cloud environment (planned, #11)
-- [scripts](scripts): helper scripts (planned, #3)
+- [scripts](scripts): link check (#2), cluster scripts (planned, #3)
 
 ## Decisions
 
