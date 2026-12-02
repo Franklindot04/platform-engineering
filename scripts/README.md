@@ -1,5 +1,5 @@
 # scripts
 
-Status: planned, not built.
+- [check-links.py](check-links.py): checks that every relative link in the Markdown files points to an existing path. It runs as part of the checks in pre-commit.
 
-This folder will hold helper scripts. Issue #3 adds the first ones.
+The cluster scripts are planned, not built. Issue #3 adds them.
