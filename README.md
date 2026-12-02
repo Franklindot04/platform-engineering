@@ -1,2 +1,42 @@
-# enterprise-platform-engineering
-Enterprise platform-engineering reference implementation: golden paths, service templates, self-service infrastructure, GitOps, governance, supply-chain security, and observability.
+# platform-engineering
+
+A platform that will give teams service templates, self-service infrastructure, GitOps deployment, cluster policies, signed images and observability. It will be built on a local kind cluster first, with a cloud cluster added later. The stages below show what exists today and what is planned.
+
+## Stages
+
+| Stage | Issue | Status |
+| --- | --- | --- |
+| 1 | Set up repo layout and README (#1) | Done |
+| 2 | Add pull request checks (#2) | Planned |
+| 3 | Create a local cluster with kind (#3) | Planned |
+| 4 | Bootstrap Argo CD (#4) | Planned |
+| 5 | Add platform add-ons through GitOps (#5) | Planned |
+| 6 | Add the first service template (#6) | Planned |
+| 7 | Build, scan and sign images (#7) | Planned |
+| 8 | Enforce cluster policies (#8) | Planned |
+| 9 | Add metrics, logs and traces (#9) | Planned |
+| 10 | Add a developer portal (#10) | Planned |
+| 11 | Add a cloud environment with Terraform (#11) | Planned |
+| 12 | Write the walkthrough and prepare v1.0.0 (#12) | Planned |
+
+## Repo layout
+
+Except for `docs/adr`, each folder holds only a README for now.
+
+- [docs/adr](docs/adr): decision records (#1)
+- [platform](platform): cluster bootstrap and kind config (planned, #3 and #4)
+- [gitops](gitops): Argo CD applications (planned, #4 and #5)
+- [templates](templates): service templates (planned, #6)
+- [policies](policies): Kyverno policies and tests (planned, #8)
+- [observability](observability): metrics, logs, traces and dashboards (planned, #9)
+- [portal](portal): developer portal (planned, #10)
+- [infrastructure](infrastructure): Terraform for the cloud environment (planned, #11)
+- [scripts](scripts): helper scripts (planned, #3)
+
+## Decisions
+
+Decision records are in [docs/adr](docs/adr).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
