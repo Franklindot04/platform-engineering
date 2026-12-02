@@ -23,7 +23,7 @@ The cluster scripts use kind, kubectl and docker. They do not use helm.
 
 ## Resources
 
-The cluster is sized for a machine with 8 GB of RAM, with Docker Desktop memory set to 6 GB. One node runs both the control plane and workloads to keep memory use low.
+Docker Desktop needs at least 6 GB of memory. One node runs both the control plane and workloads to keep memory use low.
 
 ## Create the cluster
 
@@ -40,6 +40,8 @@ The kubectl context is `kind-platform`:
 ```bash
 kubectl get nodes --context kind-platform
 ```
+
+Next step: install Argo CD. See [Argo CD](argocd.md).
 
 ## Remove the cluster
 
