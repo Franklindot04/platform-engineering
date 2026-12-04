@@ -12,7 +12,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 4 | Bootstrap Argo CD (#4) | Done |
 | 5 | Add platform add-ons through GitOps (#5) | Done |
 | 6 | Add the first service template (#6) | Done |
-| 7 | Build, scan and sign images (#7) | Planned |
+| 7 | Build, scan and sign images (#7) | Done |
 | 8 | Enforce cluster policies (#8) | Planned |
 | 9 | Add metrics, logs and traces (#9) | Planned |
 | 10 | Add a developer portal (#10) | Planned |
@@ -41,7 +41,7 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md).
 
 ## Repo layout
 
