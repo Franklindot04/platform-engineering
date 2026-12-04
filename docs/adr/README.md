@@ -10,3 +10,4 @@ To add a record, copy [template.md](template.md), give it the next number and ad
 | [0002: Argo CD over Flux](0002-argo-cd-over-flux.md) | Accepted |
 | [0003: Traefik with Gateway API](0003-traefik-with-gateway-api.md) | Accepted |
 | [0004: Grype on a Syft SBOM](0004-grype-on-syft-sbom.md) | Accepted |
+| [0005: Kyverno for admission policy](0005-kyverno-for-admission-policy.md) | Accepted |

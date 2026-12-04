@@ -1,0 +1,126 @@
+# Pods for the policy tests. Each one breaks at most one rule.
+# Image references with a digest are longer than the line limit.
+# yamllint disable rule:line-length
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-digest
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/part-of: platform-engineering
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/franklindot04/platform-engineering/hello@sha256:eda354a78104f6ee44691d4edfe59fd5e5d8166faf9402263a5d5200075195d0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-tag
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/part-of: platform-engineering
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/franklindot04/platform-engineering/hello:1.2.3
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: missing-labels
+  namespace: apps
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/franklindot04/platform-engineering/hello@sha256:eda354a78104f6ee44691d4edfe59fd5e5d8166faf9402263a5d5200075195d0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: missing-resources
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/part-of: platform-engineering
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/franklindot04/platform-engineering/hello@sha256:eda354a78104f6ee44691d4edfe59fd5e5d8166faf9402263a5d5200075195d0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: latest-tag
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/part-of: platform-engineering
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/franklindot04/platform-engineering/helloatest
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-tag
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/part-of: platform-engineering
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/franklindot04/platform-engineering/hello
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: other-registry
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/part-of: platform-engineering
+spec:
+  containers:
+    - name: app
+      image: docker.io/library/nginx:1.29
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi

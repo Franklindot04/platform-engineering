@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: policies
+  namespace: argocd
+  labels:
+    follow-root-branch: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Franklindot04/platform-engineering.git
+    targetRevision: main
+    # The policies directly in policies and the exceptions in policies/exceptions.
+    # Tests in policies/tests are not applied.
+    path: policies
+    directory:
+      recurse: true
+      include: '{*.yaml,exceptions/*.yaml}'
+      exclude: 'tests/*'
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

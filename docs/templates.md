@@ -32,19 +32,20 @@ Add `services/<name>` to the matrix in [.github/workflows/services.yml](../.gith
 
 ## Build and load the image
 
-For the local cluster, images are built locally and loaded into kind. CI also publishes signed images to GitHub Container Registry, see [CI images](#ci-images).
+CI publishes signed images to GitHub Container Registry, see [CI images](#ci-images). The `apps` namespace accepts only those images. To try a local build, load it into kind and run it in a namespace without the platform label.
 
 ```bash
-scripts/load-image.sh <name>
+scripts/load-image.sh <name> [namespace]
 ```
 
 The script needs docker and kind, and the cluster from [local setup](local-setup.md). It:
 
 1. Builds `services/<name>` with the tag `<name>:dev`. The version in the binary is the short commit of `HEAD`.
 2. Loads the image into the `platform` kind cluster.
-3. If the deployment `<name>` exists in namespace `apps`, restarts it and waits for the rollout. This step needs kubectl.
+3. Prints that the image is not signed and that namespaces with the label `app.kubernetes.io/part-of: platform-engineering` reject it.
+4. If the deployment `<name>` exists in the namespace, restarts it and waits for the rollout. The namespace defaults to `dev`. This step needs kubectl.
 
-Load the image before Argo CD syncs the application. Until the image is on the node, the pod cannot start.
+The script does not create the namespace or the deployment. The Gateway accepts routes only from namespaces with the platform label, so use `kubectl port-forward` to reach a service in `dev`.
 
 ## Deploy through GitOps
 
@@ -53,7 +54,7 @@ Add an Application file under [gitops/apps](../gitops/apps) and list it in [gito
 - source: this repo, path `services/<name>/chart`
 - label `follow-root-branch: "true"`, so a branch run with `scripts/argocd-bootstrap.sh <branch>` uses the chart from that branch
 - sync wave `2`, after `platform-config`, which creates the Gateway
-- Helm values set the image repository `<name>`, tag `dev` and pull policy `IfNotPresent`
+- Helm values set the image repository `ghcr.io/franklindot04/platform-engineering/<name>`, the digest of the signed image and pull policy `IfNotPresent`
 - destination namespace `apps`
 - automated sync with prune and selfHeal
 
@@ -97,7 +98,10 @@ The [images workflow](../.github/workflows/images.yml) picks up every service wi
 
 See [image supply chain](supply-chain.md) for permissions and how to verify an image.
 
-## Planned (#8)
+## Image by digest
 
-- An admission policy that requires signed images.
-- Deploy the signed image by digest instead of the locally loaded `dev` image.
+The chart has `image.digest`. When it is set, the image is `repository@digest` and `image.tag` is not used. Otherwise the image is `repository:tag`. Get the digest from the job summary of the images workflow, or with `docker buildx imagetools inspect`, see [image supply chain](supply-chain.md#verify-an-image).
+
+## Policies
+
+Pods in the `apps` namespace must pass the rules in [cluster policies](policies.md): labels, resource requests and limits, a version tag or digest, the platform registry and a signature from the images workflow. The chart defaults pass the label and resource rules.

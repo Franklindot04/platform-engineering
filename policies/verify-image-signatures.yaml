@@ -1,0 +1,43 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-image-signatures
+  annotations:
+    policies.kyverno.io/description: >-
+      Images from ghcr.io/franklindot04/platform-engineering/ must be signed
+      by the images workflow on main of this repo.
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 15
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: platform-engineering
+  matchImageReferences:
+    - glob: ghcr.io/franklindot04/platform-engineering/*
+  attestors:
+    - name: workflow
+      cosign:
+        keyless:
+          identities:
+            # yamllint disable-line rule:line-length
+            - subject: https://github.com/Franklindot04/platform-engineering/.github/workflows/images.yml@refs/heads/main
+              issuer: https://token.actions.githubusercontent.com
+        ctlog:
+          url: https://rekor.sigstore.dev
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.workflow])).all(e, e > 0)
+      message: >-
+        Image signature check failed. Use an image published by the images workflow on main, by digest.
+        See docs/supply-chain.md.

@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kyverno
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    # Kyverno platform notes: compare on the server, including changes made by mutating webhooks.
+    argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+spec:
+  project: default
+  source:
+    repoURL: https://kyverno.github.io/kyverno/
+    chart: kyverno
+    targetRevision: 3.10.0
+    helm:
+      valuesObject:
+        config:
+          # Kyverno platform notes: set preserve to false and label the webhooks when Argo CD installs Kyverno.
+          preserve: false
+          webhookLabels:
+            app.kubernetes.io/managed-by: argocd
+        features:
+          policyExceptions:
+            enabled: true
+            # Exceptions are read only from this namespace.
+            namespace: kyverno
+        admissionController:
+          replicas: 1
+          container:
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 384Mi
+        backgroundController:
+          enabled: false
+        cleanupController:
+          enabled: false
+        reportsController:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # Kyverno CRDs are too large for client-side apply.
+      - ServerSideApply=true

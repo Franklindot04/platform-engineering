@@ -14,11 +14,11 @@ spec:
     targetRevision: main
     path: services/hello/chart
     helm:
-      # The image is built and loaded into kind with scripts/load-image.sh hello.
+      # The image is published and signed by the images workflow. See docs/supply-chain.md.
       valuesObject:
         image:
-          repository: hello
-          tag: dev
+          repository: ghcr.io/franklindot04/platform-engineering/hello
+          digest: sha256:eda354a78104f6ee44691d4edfe59fd5e5d8166faf9402263a5d5200075195d0
           pullPolicy: IfNotPresent
   destination:
     server: https://kubernetes.default.svc
