@@ -11,7 +11,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 3 | Create a local cluster with kind (#3) | Done |
 | 4 | Bootstrap Argo CD (#4) | Done |
 | 5 | Add platform add-ons through GitOps (#5) | Done |
-| 6 | Add the first service template (#6) | Planned |
+| 6 | Add the first service template (#6) | Done |
 | 7 | Build, scan and sign images (#7) | Planned |
 | 8 | Enforce cluster policies (#8) | Planned |
 | 9 | Add metrics, logs and traces (#9) | Planned |
@@ -41,21 +41,22 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md).
 
 ## Repo layout
 
-Except for `docs`, `docs/adr`, `gitops`, `platform` and `scripts`, each folder holds only a README for now.
+Except for `docs`, `docs/adr`, `gitops`, `platform`, `scripts`, `services` and `templates`, each folder holds only a README for now.
 
 - [docs/adr](docs/adr): decision records (#1)
 - [platform](platform): kind config (#3), Argo CD values (#4)
 - [gitops](gitops): root application and child applications (#4), add-ons (#5)
-- [templates](templates): service templates (planned, #6)
+- [templates](templates): service templates, starting with a Go service (#6)
+- [services](services): services created from the templates, starting with `hello` (#6)
 - [policies](policies): Kyverno policies and tests (planned, #8)
 - [observability](observability): metrics, logs, traces and dashboards (planned, #9)
 - [portal](portal): developer portal (planned, #10)
 - [infrastructure](infrastructure): Terraform for the cloud environment (planned, #11)
-- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4)
+- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6)
 
 ## Decisions
 

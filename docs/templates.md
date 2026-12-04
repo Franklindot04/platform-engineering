@@ -1,0 +1,96 @@
+# Service templates
+
+The first template is [templates/go-service](../templates/go-service): a Go HTTP service with a Dockerfile and a Helm chart. [services/hello](../services/hello) was created from it.
+
+## Create a service
+
+From the repo root:
+
+```bash
+scripts/new-service.sh <name>
+```
+
+The name must be a lowercase DNS label: letters, digits and hyphens, at most 63 characters. The script refuses a name that already exists under `services`.
+
+It copies the template to `services/<name>` and replaces `go-service` with the name in:
+
+- the Go module path in `go.mod`
+- the `SERVICE_NAME` default in `main.go`
+- the chart name in `chart/Chart.yaml`
+- the image repository and route hostname in `chart/values.yaml`
+- the README
+
+Then check the new service:
+
+```bash
+cd services/<name>
+go vet ./...
+go test ./...
+```
+
+Add `services/<name>` to the matrix in [.github/workflows/services.yml](../.github/workflows/services.yml), so pull requests build and test it.
+
+## Build and load the image
+
+Images are built locally and loaded into the kind cluster. Nothing is pushed to a registry yet.
+
+```bash
+scripts/load-image.sh <name>
+```
+
+The script needs docker and kind, and the cluster from [local setup](local-setup.md). It:
+
+1. Builds `services/<name>` with the tag `<name>:dev`. The version in the binary is the short commit of `HEAD`.
+2. Loads the image into the `platform` kind cluster.
+3. If the deployment `<name>` exists in namespace `apps`, restarts it and waits for the rollout. This step needs kubectl.
+
+Load the image before Argo CD syncs the application. Until the image is on the node, the pod cannot start.
+
+## Deploy through GitOps
+
+Add an Application file under [gitops/apps](../gitops/apps) and list it in [gitops/apps/kustomization.yaml](../gitops/apps/kustomization.yaml). [gitops/apps/hello.yaml](../gitops/apps/hello.yaml) is the example:
+
+- source: this repo, path `services/<name>/chart`
+- label `follow-root-branch: "true"`, so a branch run with `scripts/argocd-bootstrap.sh <branch>` uses the chart from that branch
+- sync wave `2`, after `platform-config`, which creates the Gateway
+- Helm values set the image repository `<name>`, tag `dev` and pull policy `IfNotPresent`
+- destination namespace `apps`
+- automated sync with prune and selfHeal
+
+See [Argo CD](argocd.md#add-an-application) for the general steps.
+
+The chart creates a ServiceAccount, Deployment, Service and HTTPRoute. The route attaches to the `https` listener of the `platform` Gateway with the hostname `<name>.platform.test`.
+
+Call the service through the Gateway. The CA file comes from [add-ons](addons.md#test-the-route).
+
+```bash
+curl --cacert /tmp/platform-ca.crt --resolve hello.platform.test:443:127.0.0.1 https://hello.platform.test
+```
+
+## Endpoints
+
+| Path | Response |
+| --- | --- |
+| `GET /` | JSON with the service name and version |
+| `GET /healthz` | 200 while the process runs. Used by the liveness probe |
+| `GET /readyz` | 200 when ready, 503 after shutdown starts. Used by the readiness probe |
+| `GET /metrics` | Prometheus metrics: `http_requests_total` and `http_request_duration_seconds` by method, route and status code, plus Go runtime and process metrics |
+
+Logs are JSON lines on stdout. On SIGTERM the service marks itself not ready, stops accepting new connections and waits up to 10 seconds for open requests.
+
+## Security defaults
+
+- The image is a static binary on `gcr.io/distroless/static-debian13:nonroot`. It has no shell or package manager.
+- Base images are pinned by digest.
+- The container runs as user and group 65532 with `runAsNonRoot: true`. The chart sets the numeric ID, because the image sets the user by name and Kubernetes needs a number to check it.
+- The seccomp profile is `RuntimeDefault`.
+- The root filesystem is read-only, privilege escalation is off and all Linux capabilities are dropped.
+- The ServiceAccount token is not mounted.
+- CPU and memory requests and a memory limit are set.
+
+## Planned (#7)
+
+- Build images in CI and push them to a registry, instead of loading them into kind.
+- Scan images for vulnerabilities.
+- Sign images and attach provenance.
+- Deploy by image tag or digest instead of `dev`.
