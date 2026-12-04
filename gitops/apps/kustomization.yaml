@@ -7,3 +7,4 @@ resources:
   - traefik.yaml
   - metrics-server.yaml
   - platform-config.yaml
+  - hello.yaml

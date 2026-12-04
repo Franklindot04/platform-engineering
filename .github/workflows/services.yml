@@ -1,0 +1,48 @@
+name: services
+
+on:
+  pull_request:
+    paths:
+      - templates/**
+      - services/**
+      - .github/workflows/services.yml
+  push:
+    branches: [main]
+    paths:
+      - templates/**
+      - services/**
+      - .github/workflows/services.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.dir }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - templates/go-service
+          - services/hello
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version-file: ${{ matrix.dir }}/go.mod
+          cache-dependency-path: ${{ matrix.dir }}/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+      - run: helm lint chart
+      - run: docker build .
