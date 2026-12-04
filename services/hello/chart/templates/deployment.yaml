@@ -13,6 +13,10 @@ spec:
     metadata:
       labels:
         {{- include "app.labels" . | nindent 8 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.service.metricsPort | quote }}
+        prometheus.io/path: /metrics
     spec:
       serviceAccountName: {{ include "app.serviceAccountName" . }}
       automountServiceAccountToken: false
@@ -25,11 +29,22 @@ spec:
           env:
             - name: PORT
               value: {{ .Values.service.targetPort | quote }}
+            - name: METRICS_PORT
+              value: {{ .Values.service.metricsPort | quote }}
             - name: SERVICE_NAME
               value: {{ include "app.name" . | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: {{ include "app.name" . | quote }}
+            {{- with .Values.telemetry.otlpEndpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ . | quote }}
+            {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
               protocol: TCP
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}

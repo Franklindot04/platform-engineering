@@ -22,6 +22,13 @@ resources:
 service:
   port: 80
   targetPort: 8080
+  # Port of the metrics listener. The Service exposes it under the same number.
+  metricsPort: 9090
+
+telemetry:
+  # OTLP HTTP endpoint for traces, in the form http://<collector host>:4318.
+  # Empty means tracing is off.
+  otlpEndpoint: ""
 
 route:
   enabled: true
