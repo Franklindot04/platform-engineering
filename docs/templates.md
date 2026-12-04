@@ -60,7 +60,7 @@ Add an Application file under [gitops/apps](../gitops/apps) and list it in [gito
 
 See [Argo CD](argocd.md#add-an-application) for the general steps.
 
-The chart creates a ServiceAccount, Deployment, Service and HTTPRoute. The route attaches to the `https` listener of the `platform` Gateway with the hostname `<name>.platform.test`.
+The chart creates a ServiceAccount, Deployment, Service and HTTPRoute. The Service has two ports: `http` (80 to container port 8080) and `metrics` (9090). The route attaches to the `https` listener of the `platform` Gateway with the hostname `<name>.platform.test` and uses port 80 only.
 
 Call the service through the Gateway. The CA file comes from [add-ons](addons.md#test-the-route).
 
@@ -70,14 +70,48 @@ curl --cacert /tmp/platform-ca.crt --resolve hello.platform.test:443:127.0.0.1 h
 
 ## Endpoints
 
+The service listens on two ports. The main port is `PORT`, default 8080:
+
 | Path | Response |
 | --- | --- |
 | `GET /` | JSON with the service name and version |
 | `GET /healthz` | 200 while the process runs. Used by the liveness probe |
 | `GET /readyz` | 200 when ready, 503 after shutdown starts. Used by the readiness probe |
+
+The metrics port is `METRICS_PORT`, default 9090:
+
+| Path | Response |
+| --- | --- |
 | `GET /metrics` | Prometheus metrics: `http_requests_total` and `http_request_duration_seconds` by method, route and status code, plus Go runtime and process metrics |
 
-Logs are JSON lines on stdout. On SIGTERM the service marks itself not ready, stops accepting new connections and waits up to 10 seconds for open requests.
+The main port returns 404 for `/metrics`, so metrics are not reachable through the Gateway.
+
+On SIGTERM the service marks itself not ready, stops accepting new connections on both ports and waits up to 10 seconds for open requests and for spans to be flushed.
+
+## Telemetry
+
+The observability stack that collects this data, a collector, Prometheus and dashboards, is planned (#9). Today the service only exposes it.
+
+### Metrics
+
+The pod has the annotations `prometheus.io/scrape: "true"`, `prometheus.io/port: "9090"` and `prometheus.io/path: /metrics`. The Service also exposes port 9090 under the name `metrics`.
+
+### Tracing
+
+Tracing is off by default. Set the chart value `telemetry.otlpEndpoint` to an OTLP HTTP endpoint to turn it on:
+
+```yaml
+telemetry:
+  otlpEndpoint: http://<collector host>:4318
+```
+
+The container then gets `OTEL_EXPORTER_OTLP_ENDPOINT`. The service creates a tracer provider with the OTLP HTTP trace exporter, sets `service.name` and `service.version` on the resource, and starts a span for each request on the main port. Incoming W3C `traceparent` headers are continued. Spans are flushed on shutdown. Without the variable, nothing is exported.
+
+The chart always sets `OTEL_SERVICE_NAME` to the service name.
+
+### Logs
+
+Logs are JSON lines on stdout with `service` and `version`. Each request on the main port writes one line with `method`, `route`, `code` and `duration_ms`. Probe requests to `/healthz` and `/readyz` are not logged. They are still counted in the metrics. When tracing is on, the line also has `trace_id` and `span_id`.
 
 ## Security defaults
 
