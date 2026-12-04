@@ -8,7 +8,9 @@ Argo CD installs the add-ons from the applications in [gitops/apps](../gitops/ap
 | [cert-manager](../gitops/apps/cert-manager.yaml) | chart v1.21.3 | `cert-manager` | Issues and renews TLS certificates |
 | [traefik](../gitops/apps/traefik.yaml) | chart 43.0.0, Traefik v3.8.0 | `traefik` | Routes traffic into the cluster |
 | [metrics-server](../gitops/apps/metrics-server.yaml) | chart 3.14.0 | `kube-system` | Serves CPU and memory use for `kubectl top` |
-| [platform-config](../gitops/apps/platform-config.yaml) | this repo | several | Certificates, the Gateway and a sample route |
+| [kyverno](../gitops/apps/kyverno.yaml) | chart 3.10.0 | `kyverno` | Admission policies, see [cluster policies](policies.md) |
+| [policies](../gitops/apps/policies.yaml) | this repo | none | Kyverno policies from [policies](../policies) |
+| [platform-config](../gitops/apps/platform-config.yaml) | this repo | several | Certificates and the Gateway |
 
 ## Sync order
 
@@ -18,8 +20,8 @@ Argo CD syncs the applications in waves. Each wave waits until the one before it
 | --- | --- |
 | -3 | `gateway-api-crds` |
 | -2 | `cert-manager` |
-| -1 | `traefik` |
-| 0 | `metrics-server`, `namespaces` |
+| -1 | `traefik`, `kyverno` |
+| 0 | `metrics-server`, `namespaces`, `policies` |
 | 1 | `platform-config` |
 | 2 | `hello`, see [service templates](templates.md) |
 
@@ -32,8 +34,6 @@ Inside `platform-config`, waves order the resources in [gitops/platform-config](
 | 2 | ClusterIssuer `local-ca` |
 | 3 | Certificate `platform-wildcard`, in namespace `traefik` |
 | 4 | Gateway `platform`, in namespace `traefik` |
-| 5 | Deployment and Service `whoami`, in namespace `apps` |
-| 6 | HTTPRoute `whoami`, in namespace `apps` |
 
 ## Routing
 
@@ -51,10 +51,10 @@ Save the local CA certificate:
 kubectl get secret local-ca -n cert-manager --context kind-platform -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/platform-ca.crt
 ```
 
-Call the sample service:
+Call the hello service:
 
 ```bash
-curl --cacert /tmp/platform-ca.crt --resolve whoami.platform.test:443:127.0.0.1 https://whoami.platform.test
+curl --cacert /tmp/platform-ca.crt --resolve hello.platform.test:443:127.0.0.1 https://hello.platform.test
 ```
 
 Check resource use:

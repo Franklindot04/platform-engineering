@@ -74,7 +74,8 @@ Both commands fail if the image was not signed by the images workflow on `main` 
 
 A new GHCR package under a personal account starts private. After the first push of a service, open the package settings on GitHub and set the visibility to public. The local cluster can then pull the image without credentials.
 
-## Planned (#8)
+## Admission
 
-- An admission policy that requires these signatures before a pod can run.
-- The `hello` application moves from the locally loaded `hello:dev` image to the signed image by digest.
+The `verify-image-signatures` policy checks the same identity and issuer when a pod is created in a namespace with the platform label. See [cluster policies](policies.md).
+
+The `hello` application runs the signed image by digest. See [gitops/apps/hello.yaml](../gitops/apps/hello.yaml).
