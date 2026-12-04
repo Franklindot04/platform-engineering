@@ -25,7 +25,9 @@ The signature rule accepts this identity and issuer:
 
 These are the values from [image supply chain](supply-chain.md#verify-an-image). The denial messages name the containers that break a rule and say what to change.
 
-Kyverno runs with one admission controller replica and the background controller. The cleanup and reports controllers are off, so there are no policy reports. See [gitops/apps/kyverno.yaml](../gitops/apps/kyverno.yaml).
+Kyverno runs with one admission controller replica. The background, cleanup and reports controllers are off. The policies are checked at admission only, none of them generate or change existing resources, and there are no policy reports.
+
+While the Kyverno admission controller is not ready, Pods in platform-labelled namespaces are refused, because the signature check fails closed. See [gitops/apps/kyverno.yaml](../gitops/apps/kyverno.yaml).
 
 ## Tests in CI
 

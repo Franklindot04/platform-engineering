@@ -35,13 +35,7 @@ spec:
               limits:
                 memory: 384Mi
         backgroundController:
-          enabled: true
-          resources:
-            requests:
-              cpu: 25m
-              memory: 64Mi
-            limits:
-              memory: 128Mi
+          enabled: false
         cleanupController:
           enabled: false
         reportsController:
