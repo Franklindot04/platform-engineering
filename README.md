@@ -14,7 +14,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 6 | Add the first service template (#6) | Done |
 | 7 | Build, scan and sign images (#7) | Done |
 | 8 | Enforce cluster policies (#8) | Done |
-| 9 | Add metrics, logs and traces (#9) | Planned |
+| 9 | Add metrics, logs and traces (#9) | Done |
 | 10 | Add a developer portal (#10) | Planned |
 | 11 | Add a cloud environment with Terraform (#11) | Planned |
 | 12 | Write the walkthrough and prepare v1.0.0 (#12) | Planned |
@@ -41,19 +41,19 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md).
 
 ## Repo layout
 
-Except for `docs`, `docs/adr`, `gitops`, `platform`, `policies`, `scripts`, `services` and `templates`, each folder holds only a README for now.
+Except for `docs`, `docs/adr`, `gitops`, `observability`, `platform`, `policies`, `scripts`, `services` and `templates`, each folder holds only a README for now.
 
 - [docs/adr](docs/adr): decision records (#1)
 - [platform](platform): kind config (#3), Argo CD values (#4)
-- [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8)
+- [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8), observability applications (#9)
 - [templates](templates): service templates, starting with a Go service (#6)
 - [services](services): services created from the templates, starting with `hello` (#6)
 - [policies](policies): Kyverno policies and their CLI tests (#8)
-- [observability](observability): metrics, logs, traces and dashboards (planned, #9)
+- [observability](observability): Grafana dashboards and alert rule tests (#9)
 - [portal](portal): developer portal (planned, #10)
 - [infrastructure](infrastructure): Terraform for the cloud environment (planned, #11)
 - [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6)

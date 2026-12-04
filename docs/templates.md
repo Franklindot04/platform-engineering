@@ -90,7 +90,7 @@ On SIGTERM the service marks itself not ready, stops accepting new connections o
 
 ## Telemetry
 
-The observability stack that collects this data, a collector, Prometheus and dashboards, is planned (#9). Today the service only exposes it.
+The [observability stack](observability.md) in namespace `observability` collects this data: Prometheus scrapes the metrics, the OpenTelemetry Collector receives traces and reads logs from namespace `apps`, and Grafana shows them.
 
 ### Metrics
 
@@ -102,7 +102,7 @@ Tracing is off by default. Set the chart value `telemetry.otlpEndpoint` to an OT
 
 ```yaml
 telemetry:
-  otlpEndpoint: http://<collector host>:4318
+  otlpEndpoint: http://otel-collector.observability.svc:4318
 ```
 
 The container then gets `OTEL_EXPORTER_OTLP_ENDPOINT`. The service creates a tracer provider with the OTLP HTTP trace exporter, sets `service.name` and `service.version` on the resource, and starts a span for each request on the main port. Incoming W3C `traceparent` headers are continued. Spans are flushed on shutdown. Without the variable, nothing is exported.

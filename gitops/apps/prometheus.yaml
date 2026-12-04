@@ -1,0 +1,127 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus
+    targetRevision: 31.0.2
+    helm:
+      valuesObject:
+        server:
+          # One day of data in an emptyDir. Data is lost when the pod restarts.
+          retention: 1d
+          persistentVolume:
+            enabled: false
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+        alertmanager:
+          enabled: true
+          persistence:
+            enabled: false
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          # Alerts are visible in the Alertmanager UI only. No notifications leave the cluster.
+          config:
+            receivers:
+              - name: "null"
+            route:
+              receiver: "null"
+              group_by: [alertname, app_kubernetes_io_name]
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 4h
+        kube-state-metrics:
+          enabled: true
+          # Adds label_app_kubernetes_io_name to kube_deployment_labels, so alerts can name the service.
+          metricLabelsAllowlist:
+            - deployments=[app.kubernetes.io/name]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+        prometheus-node-exporter:
+          enabled: false
+        prometheus-pushgateway:
+          enabled: false
+        # The chart's kubernetes-pods scrape job is kept. It scrapes pods with the
+        # prometheus.io/scrape, prometheus.io/port and prometheus.io/path annotations
+        # and turns pod labels into metric labels, such as app_kubernetes_io_name.
+        serverFiles:
+          # Tested with promtool in observability/tests/alerts-test.yaml.
+          alerting_rules.yml:
+            groups:
+              - name: services
+                rules:
+                  - alert: ServiceUnavailable
+                    expr: |
+                      sum by (app_kubernetes_io_name) (
+                        label_replace(
+                          kube_deployment_status_replicas_available{namespace="apps"}
+                            * on (namespace, deployment) group_left (label_app_kubernetes_io_name)
+                              kube_deployment_labels{namespace="apps"},
+                          "app_kubernetes_io_name", "$1", "label_app_kubernetes_io_name", "(.+)"
+                        )
+                      ) == 0
+                    for: 2m
+                    labels:
+                      severity: critical
+                    annotations:
+                      summary: "{{ $labels.app_kubernetes_io_name }} has no available replicas"
+                      description: >-
+                        The deployment of {{ $labels.app_kubernetes_io_name }} in namespace apps
+                        has had no available replicas for 2 minutes.
+                  - alert: ServiceHighErrorRate
+                    expr: |
+                      sum by (app_kubernetes_io_name) (rate(http_requests_total{namespace="apps", code=~"5.."}[5m]))
+                        /
+                      sum by (app_kubernetes_io_name) (rate(http_requests_total{namespace="apps"}[5m]))
+                        > 0.05
+                    for: 5m
+                    labels:
+                      severity: warning
+                    annotations:
+                      summary: "{{ $labels.app_kubernetes_io_name }} returns too many 5xx responses"
+                      description: >-
+                        {{ $value | humanizePercentage }} of requests to {{ $labels.app_kubernetes_io_name }}
+                        returned 5xx over the last 5 minutes. The limit is 5%.
+                  - alert: ServiceHighLatency
+                    expr: |
+                      histogram_quantile(0.95,
+                        sum by (app_kubernetes_io_name, le) (
+                          rate(http_request_duration_seconds_bucket{namespace="apps"}[5m])
+                        )
+                      ) > 0.3
+                    for: 10m
+                    labels:
+                      severity: warning
+                    annotations:
+                      summary: "{{ $labels.app_kubernetes_io_name }} p95 latency is above 300ms"
+                      description: >-
+                        The p95 request duration of {{ $labels.app_kubernetes_io_name }}
+                        is {{ $value | humanizeDuration }} over the last 5 minutes. The limit is 300ms.
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # The namespaces application creates the namespace in the same wave.
+      - CreateNamespace=true

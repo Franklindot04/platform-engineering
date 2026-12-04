@@ -1,0 +1,6 @@
+# No app.kubernetes.io/part-of label: the Kyverno policies and the Gateway do not apply here.
+# The collector needs host paths and the charts use upstream images.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability

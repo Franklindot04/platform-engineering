@@ -71,7 +71,7 @@ The chart exposes both ports:
 
 It always sets `OTEL_SERVICE_NAME` to the service name. Set `telemetry.otlpEndpoint` to turn tracing on: the container then gets `OTEL_EXPORTER_OTLP_ENDPOINT` with that value. The default is empty, so tracing is off.
 
-The platform collector and Prometheus are planned (#9). Until they exist, nothing scrapes the metrics port and no endpoint is set.
+On the platform, Prometheus scrapes the metrics port and the OpenTelemetry Collector receives traces at `http://otel-collector.observability.svc:4318`. Set that as `telemetry.otlpEndpoint` in the service's Application. See `docs/observability.md` in the repo root.
 
 ## Run and test
 

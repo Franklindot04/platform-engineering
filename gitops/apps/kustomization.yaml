@@ -9,4 +9,10 @@ resources:
   - metrics-server.yaml
   - policies.yaml
   - platform-config.yaml
+  - prometheus.yaml
+  - loki.yaml
+  - tempo.yaml
+  - otel-collector.yaml
+  - grafana.yaml
+  - observability-config.yaml
   - hello.yaml
