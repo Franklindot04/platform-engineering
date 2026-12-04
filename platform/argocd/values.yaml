@@ -1,6 +1,5 @@
 configs:
   cm:
-    timeout.reconciliation: 60s
     # Sync waves on child Applications wait for health only if Argo CD reports it.
     resource.customizations.health.argoproj.io_Application: |
       hs = {}
