@@ -1,0 +1,179 @@
+name: images
+
+on:
+  pull_request:
+    paths:
+      - services/**
+      - .github/workflows/images.yml
+  push:
+    branches: [main]
+    paths:
+      - services/**
+      - .github/workflows/images.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  discover:
+    name: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      services: ${{ steps.list.outputs.services }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        name: list services with a Dockerfile
+        run: |
+          names=()
+          for dockerfile in services/*/Dockerfile; do
+            [[ -f "$dockerfile" ]] || continue
+            names+=("$(basename "$(dirname "$dockerfile")")")
+          done
+          services="$(printf '%s\n' "${names[@]}" | jq -R . | jq -cs 'map(select(length > 0))')"
+          echo "services: $services"
+          echo "services=$services" >> "$GITHUB_OUTPUT"
+
+  scan:
+    name: scan ${{ matrix.service }}
+    if: github.event_name == 'pull_request' && needs.discover.outputs.services != '[]'
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.discover.outputs.services) }}
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: build
+        run: docker build --tag "$SERVICE:pr" --build-arg VERSION="$(git rev-parse --short HEAD)" "services/$SERVICE"
+      - name: sbom
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+        with:
+          image: ${{ matrix.service }}:pr
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+      - name: scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
+        with:
+          sbom: sbom.spdx.json
+          fail-build: true
+          severity-cutoff: critical
+          output-format: table
+          output-file: grype.txt
+      - name: print results
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ -f grype.txt ]]; then cat grype.txt; else echo "no scan results"; fi
+
+  publish:
+    name: publish ${{ matrix.service }}
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && github.ref == 'refs/heads/main'
+      && needs.discover.outputs.services != '[]'
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.discover.outputs.services) }}
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - id: image
+        name: image name
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "name=ghcr.io/$owner/platform-engineering/$SERVICE" >> "$GITHUB_OUTPUT"
+      - name: log in to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: build
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: |
+          docker build --tag "$IMAGE:$GITHUB_SHA" --build-arg VERSION="$(git rev-parse --short HEAD)" \
+            "services/$SERVICE"
+      - name: sbom
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+        with:
+          image: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+      - name: scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
+        with:
+          sbom: sbom.spdx.json
+          fail-build: true
+          severity-cutoff: critical
+          output-format: table
+          output-file: grype.txt
+      - name: print results
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ -f grype.txt ]]; then cat grype.txt; else echo "no scan results"; fi
+      - name: push
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: docker push "$IMAGE:$GITHUB_SHA"
+      - id: digest
+        name: read digest
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: |
+          manifest="$(docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA" --format '{{json .Manifest}}')"
+          digest="$(jq -r .digest <<<"$manifest")"
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "error: could not read the digest for $IMAGE:$GITHUB_SHA" >&2
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: sign
+        env:
+          REF: ${{ steps.image.outputs.name }}@${{ steps.digest.outputs.digest }}
+        run: cosign sign --yes "$REF"
+      - name: attest sbom
+        env:
+          REF: ${{ steps.image.outputs.name }}@${{ steps.digest.outputs.digest }}
+        run: cosign attest --yes --type spdxjson --predicate sbom.spdx.json "$REF"
+      - name: summary
+        env:
+          REF: ${{ steps.image.outputs.name }}@${{ steps.digest.outputs.digest }}
+        run: |
+          {
+            echo "### $SERVICE"
+            echo
+            echo "Signed image with SBOM attestation:"
+            echo
+            echo "\`$REF\`"
+          } >> "$GITHUB_STEP_SUMMARY"
