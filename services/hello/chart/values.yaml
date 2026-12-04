@@ -6,6 +6,8 @@ fullnameOverride: ""
 image:
   repository: hello
   tag: dev
+  # When set, the image is repository@digest and tag is not used.
+  digest: ""
   pullPolicy: IfNotPresent
 
 replicas: 1
