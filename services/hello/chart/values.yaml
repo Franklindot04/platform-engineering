@@ -1,0 +1,61 @@
+# Default values for the service chart.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: hello
+  tag: dev
+  pullPolicy: IfNotPresent
+
+replicas: 1
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+service:
+  port: 80
+  targetPort: 8080
+
+route:
+  enabled: true
+  hostname: hello.platform.test
+  parentRef:
+    name: platform
+    namespace: traefik
+    sectionName: https
+
+serviceAccount:
+  create: true
+  name: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  # The image sets USER nonroot, a name. Kubernetes needs the numeric ID to check runAsNonRoot.
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  periodSeconds: 5

@@ -6,6 +6,8 @@ repos:
         args: [--markdown-linebreak-ext=md]
       - id: end-of-file-fixer
       - id: check-yaml
+        # Helm templates are not YAML until they are rendered.
+        exclude: (^|/)chart/templates/
       - id: check-merge-conflict
       - id: mixed-line-ending
         args: [--fix=lf]
@@ -15,6 +17,7 @@ repos:
     hooks:
       - id: yamllint
         args: [--strict]
+        exclude: (^|/)chart/templates/
 
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # frozen: v1.7.12

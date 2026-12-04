@@ -21,6 +21,7 @@ Argo CD syncs the applications in waves. Each wave waits until the one before it
 | -1 | `traefik` |
 | 0 | `metrics-server`, `namespaces` |
 | 1 | `platform-config` |
+| 2 | `hello`, see [service templates](templates.md) |
 
 Inside `platform-config`, waves order the resources in [gitops/platform-config](../gitops/platform-config):
 

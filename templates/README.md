@@ -1,5 +1,7 @@
 # templates
 
-Status: planned, not built.
+Service templates. New services are created from them with [scripts/new-service.sh](../scripts/new-service.sh).
 
-This folder will hold the service templates. Issue #6 adds the first one.
+- [go-service](go-service): a Go HTTP service with health checks, Prometheus metrics, JSON logs, a Dockerfile and a Helm chart.
+
+See [service templates](../docs/templates.md) for how to create, build and deploy a service.

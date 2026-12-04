@@ -1,0 +1,5 @@
+# Only go.mod, go.sum and the Go files are needed to build the image.
+*
+!go.mod
+!go.sum
+!*.go
