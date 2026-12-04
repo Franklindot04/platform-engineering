@@ -1,0 +1,94 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-collector
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+    chart: opentelemetry-collector
+    targetRevision: 0.184.3
+    helm:
+      valuesObject:
+        # Services send traces to http://otel-collector.observability.svc:4318.
+        fullnameOverride: otel-collector
+        # One collector per node, so it can read the container log files on that node.
+        mode: daemonset
+        # The k8s distribution has the file_log receiver and the k8sattributes processor.
+        image:
+          repository: otel/opentelemetry-collector-k8s
+          tag: "0.166.0"
+        command:
+          name: otelcol-k8s
+        presets:
+          # Adds the file_log receiver to the logs pipeline. The collector's own logs are excluded.
+          logsCollection:
+            enabled: true
+            includeCollectorLogs: false
+          # Adds the k8sattributes processor and the RBAC it needs.
+          kubernetesAttributes:
+            enabled: true
+        # The chart creates no Service in daemonset mode unless it is turned on.
+        service:
+          enabled: true
+        ports:
+          jaeger-compact:
+            enabled: false
+          jaeger-thrift:
+            enabled: false
+          jaeger-grpc:
+            enabled: false
+          zipkin:
+            enabled: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+        config:
+          receivers:
+            jaeger: null
+            zipkin: null
+            prometheus: null
+            # Only the logs of pods in namespace apps.
+            file_log:
+              include:
+                - /var/log/pods/apps_*/*/*.log
+          processors:
+            # Below the 256Mi container limit: soft limit 150Mi, hard limit 200Mi.
+            memory_limiter:
+              check_interval: 5s
+              limit_percentage: null
+              spike_limit_percentage: null
+              limit_mib: 200
+              spike_limit_mib: 50
+          exporters:
+            debug: null
+            otlp_grpc:
+              endpoint: tempo.observability.svc:4317
+              tls:
+                insecure: true
+            otlp_http:
+              endpoint: http://loki.observability.svc:3100/otlp
+          service:
+            pipelines:
+              metrics: null
+              traces:
+                receivers: [otlp]
+                processors: [memory_limiter, k8sattributes, batch]
+                exporters: [otlp_grpc]
+              logs:
+                receivers: [file_log]
+                processors: [memory_limiter, k8sattributes, batch]
+                exporters: [otlp_http]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

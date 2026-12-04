@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability-config
+  namespace: argocd
+  labels:
+    follow-root-branch: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Franklindot04/platform-engineering.git
+    targetRevision: main
+    # Argo CD renders the folder with kustomize, because it has a kustomization.yaml.
+    # It holds the Grafana dashboards. Tests in observability/tests are not part of it.
+    path: observability
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
