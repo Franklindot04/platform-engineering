@@ -1,0 +1,62 @@
+name: observability
+
+on:
+  pull_request:
+    paths:
+      - observability/**
+      - gitops/apps/prometheus.yaml
+      - .github/workflows/observability.yml
+  push:
+    branches: [main]
+    paths:
+      - observability/**
+      - gitops/apps/prometheus.yaml
+      - .github/workflows/observability.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROMETHEUS_VERSION: 3.16.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: install promtool
+        run: |
+          archive="prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz"
+          base="https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}"
+          mkdir -p "$RUNNER_TEMP/prometheus"
+          cd "$RUNNER_TEMP/prometheus"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/sha256sums.txt"
+          # Check only the archive line. sha256sum fails if the line is missing or the hash differs.
+          grep -E "  ${archive}\$" sha256sums.txt | sha256sum --check --strict -
+          tar -xzf "$archive" --strip-components=1 "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool"
+          echo "$RUNNER_TEMP/prometheus" >> "$GITHUB_PATH"
+      - run: promtool --version
+      - name: extract the alert rules
+        run: |
+          # The rules live in the Helm values of the prometheus application.
+          yq '.spec.source.helm.valuesObject.serverFiles."alerting_rules.yml"' gitops/apps/prometheus.yaml \
+            > observability/tests/alerting_rules.yml
+          test -s observability/tests/alerting_rules.yml
+      - name: check rules
+        run: promtool check rules observability/tests/alerting_rules.yml
+      - name: test rules
+        run: promtool test rules observability/tests/alerts-test.yaml
+      - name: check dashboards
+        run: |
+          for file in observability/dashboards/*.json; do
+            python3 -m json.tool "$file" > /dev/null
+            echo "ok: $file"
+          done
