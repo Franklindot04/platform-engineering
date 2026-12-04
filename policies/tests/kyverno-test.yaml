@@ -1,0 +1,46 @@
+# Image signature verification needs the registry. It is checked on the live cluster, not here.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: platform-policies
+policies:
+  - ../require-labels.yaml
+  - ../require-resources.yaml
+  - ../disallow-latest-tag.yaml
+  - ../restrict-image-registries.yaml
+resources:
+  - resources.yaml
+variables: values.yaml
+results:
+  - policy: require-labels
+    kind: Pod
+    resources: [good-digest, good-tag, missing-resources, latest-tag, no-tag, other-registry]
+    result: pass
+  - policy: require-labels
+    kind: Pod
+    resources: [missing-labels]
+    result: fail
+  - policy: require-resources
+    kind: Pod
+    resources: [good-digest, good-tag, missing-labels, latest-tag, no-tag, other-registry]
+    result: pass
+  - policy: require-resources
+    kind: Pod
+    resources: [missing-resources]
+    result: fail
+  - policy: disallow-latest-tag
+    kind: Pod
+    resources: [good-digest, good-tag, missing-labels, missing-resources, other-registry]
+    result: pass
+  - policy: disallow-latest-tag
+    kind: Pod
+    resources: [latest-tag, no-tag]
+    result: fail
+  - policy: restrict-image-registries
+    kind: Pod
+    resources: [good-digest, good-tag, missing-labels, missing-resources, latest-tag, no-tag]
+    result: pass
+  - policy: restrict-image-registries
+    kind: Pod
+    resources: [other-registry]
+    result: fail

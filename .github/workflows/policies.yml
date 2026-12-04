@@ -1,0 +1,66 @@
+name: policies
+
+on:
+  pull_request:
+    paths:
+      - policies/**
+      - templates/**
+      - services/**
+      - .github/workflows/policies.yml
+  push:
+    branches: [main]
+    paths:
+      - policies/**
+      - templates/**
+      - services/**
+      - .github/workflows/policies.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      KYVERNO_VERSION: v1.20.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: install kyverno cli
+        run: |
+          archive="kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz"
+          base="https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}"
+          mkdir -p "$RUNNER_TEMP/kyverno"
+          cd "$RUNNER_TEMP/kyverno"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/checksums.txt"
+          # Check only the archive line. sha256sum fails if the line is missing or the hash differs.
+          grep -E "  ${archive}\$" checksums.txt | sha256sum --check --strict -
+          tar -xzf "$archive" kyverno
+          echo "$RUNNER_TEMP/kyverno" >> "$GITHUB_PATH"
+      - run: kyverno version
+      - name: test policies
+        run: kyverno test policies/tests
+      - name: check the hello chart
+        run: |
+          # Render with the values from the hello Application. Set the namespace so the namespace selector matches.
+          yq '.spec.source.helm.valuesObject' gitops/apps/hello.yaml > "$RUNNER_TEMP/hello-values.yaml"
+          helm template hello services/hello/chart --namespace apps --values "$RUNNER_TEMP/hello-values.yaml" \
+            | yq '.metadata.namespace = "apps"' > "$RUNNER_TEMP/hello.yaml"
+          grep -F 'image: "ghcr.io/' "$RUNNER_TEMP/hello.yaml"
+          # Image signatures need the registry and are checked on the live cluster.
+          kyverno apply \
+            policies/require-labels.yaml \
+            policies/require-resources.yaml \
+            policies/disallow-latest-tag.yaml \
+            policies/restrict-image-registries.yaml \
+            --resource "$RUNNER_TEMP/hello.yaml" \
+            --values-file policies/tests/values.yaml \
+            --detailed-results

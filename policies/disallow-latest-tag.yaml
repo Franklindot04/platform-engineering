@@ -1,0 +1,40 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/description: Every image must have a tag or a digest, and the tag must not be latest.
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: platform-engineering
+  autogen:
+    podControllers:
+      controllers: [deployments, statefulsets, daemonsets, jobs, cronjobs]
+  variables:
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+    # An image is pinned when it has a digest, or a tag after the last slash that is not latest.
+    - name: unpinned
+      expression: >-
+        variables.containers.filter(c,
+          !c.image.contains('@')
+          && (!c.image.substring(c.image.lastIndexOf('/') + 1).contains(':') || c.image.endsWith(':latest'))
+        ).map(c, c.name + ' (' + c.image + ')')
+  validations:
+    - expression: size(variables.unpinned) == 0
+      message: Use an image with a version tag or a digest. Images without a tag and the latest tag are not allowed.
+      messageExpression: >-
+        'Use a version tag or a digest instead of no tag or latest for: ' + variables.unpinned.join(', ')

@@ -1,0 +1,7 @@
+# Namespace labels for the CLI. The policies match namespaces with this label.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+namespaceSelector:
+  - name: apps
+    labels:
+      app.kubernetes.io/part-of: platform-engineering

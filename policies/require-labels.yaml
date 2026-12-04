@@ -1,0 +1,35 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-labels
+  annotations:
+    policies.kyverno.io/description: Pods must have the labels app.kubernetes.io/name and app.kubernetes.io/part-of.
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: platform-engineering
+  autogen:
+    podControllers:
+      controllers: [deployments, statefulsets, daemonsets, jobs, cronjobs]
+  variables:
+    - name: labels
+      expression: object.metadata.?labels.orValue({})
+    - name: missing
+      expression: >-
+        ['app.kubernetes.io/name', 'app.kubernetes.io/part-of'].filter(l, !(l in variables.labels))
+  validations:
+    - expression: size(variables.missing) == 0
+      message: >-
+        Add the labels app.kubernetes.io/name and app.kubernetes.io/part-of to the pod template.
+      messageExpression: >-
+        'Add the missing labels to the pod template: ' + variables.missing.join(', ')

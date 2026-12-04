@@ -5,6 +5,8 @@ resources:
   - gateway-api-crds.yaml
   - cert-manager.yaml
   - traefik.yaml
+  - kyverno.yaml
   - metrics-server.yaml
+  - policies.yaml
   - platform-config.yaml
   - hello.yaml
