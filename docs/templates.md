@@ -32,7 +32,7 @@ Add `services/<name>` to the matrix in [.github/workflows/services.yml](../.gith
 
 ## Build and load the image
 
-Images are built locally and loaded into the kind cluster. Nothing is pushed to a registry yet.
+For the local cluster, images are built locally and loaded into kind. CI also publishes signed images to GitHub Container Registry, see [CI images](#ci-images).
 
 ```bash
 scripts/load-image.sh <name>
@@ -88,9 +88,16 @@ Logs are JSON lines on stdout. On SIGTERM the service marks itself not ready, st
 - The ServiceAccount token is not mounted.
 - CPU and memory requests and a memory limit are set.
 
-## Planned (#7)
+## CI images
 
-- Build images in CI and push them to a registry, instead of loading them into kind.
-- Scan images for vulnerabilities.
-- Sign images and attach provenance.
-- Deploy by image tag or digest instead of `dev`.
+The [images workflow](../.github/workflows/images.yml) picks up every service with a Dockerfile under `services`. No change to the workflow is needed for a new service.
+
+- On pull requests it builds the image, generates an SPDX JSON SBOM and scans it. A critical finding fails the check.
+- On `main` it does the same, then pushes the image to `ghcr.io/<owner>/platform-engineering/<name>:<commit SHA>`, signs it and attaches the SBOM as an attestation.
+
+See [image supply chain](supply-chain.md) for permissions and how to verify an image.
+
+## Planned (#8)
+
+- An admission policy that requires signed images.
+- Deploy the signed image by digest instead of the locally loaded `dev` image.
