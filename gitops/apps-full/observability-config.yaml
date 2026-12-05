@@ -13,7 +13,8 @@ spec:
     repoURL: https://github.com/Franklindot04/platform-engineering.git
     targetRevision: main
     # Argo CD renders the folder with kustomize, because it has a kustomization.yaml.
-    # It holds the Grafana dashboards. Tests in observability/tests are not part of it.
+    # It holds the Grafana dashboards and the ConfigMap telemetry in namespace apps.
+    # Tests in observability/tests are not part of it.
     path: observability
   destination:
     server: https://kubernetes.default.svc

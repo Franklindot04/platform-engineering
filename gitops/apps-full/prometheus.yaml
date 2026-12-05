@@ -123,5 +123,6 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      # The namespaces application creates the namespace in the same wave.
+      # The namespaces application in the core profile also creates the namespace.
+      # This option covers the case where this application syncs first.
       - CreateNamespace=true

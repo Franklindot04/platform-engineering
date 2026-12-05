@@ -20,9 +20,10 @@ spec:
           repository: ghcr.io/franklindot04/platform-engineering/hello
           digest: sha256:74dab10c382074748443fba0d464ee28127fd9e202ad352a1a4caf48698a5fdd
           pullPolicy: IfNotPresent
-        # Traces go to the collector. See docs/observability.md.
+        # The collector address comes from the ConfigMap telemetry, which only the full profile creates.
+        # Without it, tracing is off. See docs/observability.md.
         telemetry:
-          otlpEndpoint: http://otel-collector.observability.svc:4318
+          configMap: telemetry
   destination:
     server: https://kubernetes.default.svc
     namespace: apps

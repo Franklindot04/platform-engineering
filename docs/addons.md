@@ -1,6 +1,8 @@
 # Add-ons
 
-Argo CD installs the add-ons from the applications in [gitops/apps](../gitops/apps). Versions are pinned in each application file.
+Argo CD installs the add-ons from the applications in [gitops/apps](../gitops/apps), the core profile, and the observability stack from [gitops/apps-full](../gitops/apps-full), the full profile only. See [Argo CD](argocd.md#profiles). Versions are pinned in each application file.
+
+Core profile:
 
 | Application | Version | Namespace | What it does |
 | --- | --- | --- | --- |
@@ -11,25 +13,40 @@ Argo CD installs the add-ons from the applications in [gitops/apps](../gitops/ap
 | [kyverno](../gitops/apps/kyverno.yaml) | chart 3.10.0 | `kyverno` | Admission policies, see [cluster policies](policies.md) |
 | [policies](../gitops/apps/policies.yaml) | this repo | none | Kyverno policies from [policies](../policies) |
 | [platform-config](../gitops/apps/platform-config.yaml) | this repo | several | Certificates and the Gateway |
-| [prometheus](../gitops/apps/prometheus.yaml) | chart 31.0.2, Prometheus v3.16.0 | `observability` | Metrics and alerts, see [observability](observability.md) |
-| [loki](../gitops/apps/loki.yaml) | chart 21.6.5, Loki 3.7.11 | `observability` | Logs |
-| [tempo](../gitops/apps/tempo.yaml) | chart 3.2.1, Tempo 3.1.1 | `observability` | Traces |
-| [otel-collector](../gitops/apps/otel-collector.yaml) | chart 0.184.3, collector 0.166.0 | `observability` | Receives traces and reads container logs |
-| [grafana](../gitops/apps/grafana.yaml) | chart 14.7.1 | `observability` | Dashboards |
-| [observability-config](../gitops/apps/observability-config.yaml) | this repo | `observability` | Grafana dashboards from [observability](../observability) |
+
+Full profile only, in addition to core:
+
+| Application | Version | Namespace | What it does |
+| --- | --- | --- | --- |
+| [prometheus](../gitops/apps-full/prometheus.yaml) | chart 31.0.2, Prometheus v3.16.0 | `observability` | Metrics and alerts, see [observability](observability.md) |
+| [loki](../gitops/apps-full/loki.yaml) | chart 21.6.5, Loki 3.7.11 | `observability` | Logs |
+| [tempo](../gitops/apps-full/tempo.yaml) | chart 3.2.1, Tempo 3.1.1 | `observability` | Traces |
+| [otel-collector](../gitops/apps-full/otel-collector.yaml) | chart 0.184.3, collector 0.166.0 | `observability` | Receives traces and reads container logs |
+| [grafana](../gitops/apps-full/grafana.yaml) | chart 14.7.1 | `observability` | Dashboards |
+| [observability-config](../gitops/apps-full/observability-config.yaml) | this repo | `observability`, `apps` | Grafana dashboards and the ConfigMap `telemetry` from [observability](../observability) |
 
 ## Sync order
 
-Argo CD syncs the applications in waves. Each wave waits until the one before it is healthy. See [Argo CD](argocd.md#sync-waves).
+Argo CD syncs the applications in waves. Each wave waits until the one before it is healthy. `root` and `root-full` each order their own children and sync in parallel. See [Argo CD](argocd.md#sync-waves).
+
+`root`, core profile:
 
 | Wave | Applications |
 | --- | --- |
 | -3 | `gateway-api-crds` |
 | -2 | `cert-manager` |
 | -1 | `traefik`, `kyverno` |
-| 0 | `metrics-server`, `namespaces`, `policies`, `prometheus`, `loki`, `tempo` |
-| 1 | `platform-config`, `otel-collector`, `grafana` |
-| 2 | `observability-config`, `hello`, see [service templates](templates.md) |
+| 0 | `metrics-server`, `namespaces`, `policies` |
+| 1 | `platform-config` |
+| 2 | `hello`, see [service templates](templates.md) |
+
+`root-full`, full profile only:
+
+| Wave | Applications |
+| --- | --- |
+| 0 | `prometheus`, `loki`, `tempo` |
+| 1 | `otel-collector`, `grafana` |
+| 2 | `observability-config` |
 
 Inside `platform-config`, waves order the resources in [gitops/platform-config](../gitops/platform-config):
 

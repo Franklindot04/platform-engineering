@@ -17,7 +17,7 @@ The template already marks its pods with `prometheus.io/scrape`, `prometheus.io/
 Use the plain `prometheus` chart from prometheus-community, not the operator.
 
 - Prometheus finds targets through the chart's `kubernetes-pods` scrape job, which reads the `prometheus.io` pod annotations.
-- Alert rules are a file in the chart values, `serverFiles` `alerting_rules.yml`, in [gitops/apps/prometheus.yaml](../../gitops/apps/prometheus.yaml).
+- Alert rules are a file in the chart values, `serverFiles` `alerting_rules.yml`, in [gitops/apps-full/prometheus.yaml](../../gitops/apps-full/prometheus.yaml).
 - Grafana, Loki and Tempo come from the Grafana community charts. The OpenTelemetry Collector comes from the OpenTelemetry chart.
 
 Options compared:

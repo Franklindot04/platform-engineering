@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - observability/**
-      - gitops/apps/prometheus.yaml
+      - gitops/apps-full/prometheus.yaml
       - .github/workflows/observability.yml
   push:
     branches: [main]
     paths:
       - observability/**
-      - gitops/apps/prometheus.yaml
+      - gitops/apps-full/prometheus.yaml
       - .github/workflows/observability.yml
 
 permissions:
@@ -47,7 +47,7 @@ jobs:
       - name: extract the alert rules
         run: |
           # The rules live in the Helm values of the prometheus application.
-          yq '.spec.source.helm.valuesObject.serverFiles."alerting_rules.yml"' gitops/apps/prometheus.yaml \
+          yq '.spec.source.helm.valuesObject.serverFiles."alerting_rules.yml"' gitops/apps-full/prometheus.yaml \
             > observability/tests/alerting_rules.yml
           test -s observability/tests/alerting_rules.yml
       - name: check rules

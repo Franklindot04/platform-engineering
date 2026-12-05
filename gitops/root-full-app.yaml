@@ -1,0 +1,30 @@
+# The full profile: the observability stack in gitops/apps-full, on top of root.
+# scripts/argocd-bootstrap.sh --profile full applies it. See docs/argocd.md#profiles.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root-full
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Franklindot04/platform-engineering.git
+    targetRevision: main
+    path: gitops/apps-full
+    kustomize:
+      patches:
+        # Children with this label follow the same branch as root-full. Keep this value equal to targetRevision above.
+        - target:
+            kind: Application
+            labelSelector: follow-root-branch=true
+          patch: |-
+            - op: replace
+              path: /spec/source/targetRevision
+              value: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

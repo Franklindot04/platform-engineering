@@ -21,5 +21,5 @@ dist/
 # macOS
 .DS_Store
 
-# Alert rules extracted from gitops/apps/prometheus.yaml for promtool tests
+# Alert rules extracted from gitops/apps-full/prometheus.yaml for promtool tests
 observability/tests/alerting_rules.yml

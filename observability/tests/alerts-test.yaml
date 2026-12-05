@@ -1,6 +1,6 @@
-# promtool unit tests for the alert rules in gitops/apps/prometheus.yaml.
+# promtool unit tests for the alert rules in gitops/apps-full/prometheus.yaml.
 # The rules are extracted to alerting_rules.yml next to this file before the test:
-#   yq '.spec.source.helm.valuesObject.serverFiles."alerting_rules.yml"' gitops/apps/prometheus.yaml \
+#   yq '.spec.source.helm.valuesObject.serverFiles."alerting_rules.yml"' gitops/apps-full/prometheus.yaml \
 #     > observability/tests/alerting_rules.yml
 #   promtool test rules observability/tests/alerts-test.yaml
 rule_files:
