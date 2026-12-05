@@ -1,0 +1,121 @@
+# promtool unit tests for the alert rules in gitops/apps-full/prometheus.yaml.
+# The rules are extracted to alerting_rules.yml next to this file before the test:
+#   yq '.spec.source.helm.valuesObject.serverFiles."alerting_rules.yml"' gitops/apps-full/prometheus.yaml \
+#     > observability/tests/alerting_rules.yml
+#   promtool test rules observability/tests/alerts-test.yaml
+rule_files:
+  - alerting_rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 1. ServiceUnavailable fires after 2 minutes with no available replicas.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{namespace="apps", deployment="hello"}'
+        values: '1 1 0x10'
+      - series: 'kube_deployment_labels{namespace="apps", deployment="hello", label_app_kubernetes_io_name="hello"}'
+        values: '1x12'
+    alert_rule_test:
+      # Pending, not firing yet.
+      - eval_time: 3m
+        alertname: ServiceUnavailable
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ServiceUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              app_kubernetes_io_name: hello
+            exp_annotations:
+              summary: "hello has no available replicas"
+              description: "The deployment of hello in namespace apps has had no available replicas for 2 minutes."
+
+  # 2. ServiceUnavailable does not fire while a replica is available.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{namespace="apps", deployment="hello"}'
+        values: '1x12'
+      - series: 'kube_deployment_labels{namespace="apps", deployment="hello", label_app_kubernetes_io_name="hello"}'
+        values: '1x12'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ServiceUnavailable
+        exp_alerts: []
+
+  # 3. ServiceHighErrorRate fires with 10% 5xx responses.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{namespace="apps", app_kubernetes_io_name="hello", code="200"}'
+        values: '0+54x20'
+      - series: 'http_requests_total{namespace="apps", app_kubernetes_io_name="hello", code="500"}'
+        values: '0+6x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ServiceHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              app_kubernetes_io_name: hello
+            exp_annotations:
+              summary: "hello returns too many 5xx responses"
+              description: "10% of requests to hello returned 5xx over the last 5 minutes. The limit is 5%."
+
+  # 4. ServiceHighErrorRate does not fire with about 1.7% 5xx responses.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{namespace="apps", app_kubernetes_io_name="hello", code="200"}'
+        values: '0+59x20'
+      - series: 'http_requests_total{namespace="apps", app_kubernetes_io_name="hello", code="500"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ServiceHighErrorRate
+        exp_alerts: []
+
+  # 5. ServiceHighLatency fires when every request takes between 250ms and 500ms.
+  #    The interpolated p95 is 487.5ms.
+  - interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="0.1"}'
+        values: '0x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="0.25"}'
+        values: '0x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="0.5"}'
+        values: '0+60x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="1"}'
+        values: '0+60x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="+Inf"}'
+        values: '0+60x30'
+    alert_rule_test:
+      # Pending: the condition has held for less than 10 minutes.
+      - eval_time: 8m
+        alertname: ServiceHighLatency
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ServiceHighLatency
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              app_kubernetes_io_name: hello
+            exp_annotations:
+              summary: "hello p95 latency is above 300ms"
+              description: "The p95 request duration of hello is 487.5ms over the last 5 minutes. The limit is 300ms."
+
+  # 6. ServiceHighLatency does not fire when every request takes less than 100ms.
+  - interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="0.1"}'
+        values: '0+60x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="0.25"}'
+        values: '0+60x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="0.5"}'
+        values: '0+60x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="1"}'
+        values: '0+60x30'
+      - series: 'http_request_duration_seconds_bucket{namespace="apps", app_kubernetes_io_name="hello", le="+Inf"}'
+        values: '0+60x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ServiceHighLatency
+        exp_alerts: []

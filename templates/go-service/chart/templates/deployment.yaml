@@ -26,6 +26,12 @@ spec:
         - name: {{ include "app.name" . }}
           image: {{ include "app.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.telemetry.configMap }}
+          envFrom:
+            - configMapRef:
+                name: {{ . | quote }}
+                optional: true
+          {{- end }}
           env:
             - name: PORT
               value: {{ .Values.service.targetPort | quote }}
