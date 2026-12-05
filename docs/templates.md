@@ -55,6 +55,7 @@ Add an Application file under [gitops/apps](../gitops/apps) and list it in [gito
 - label `follow-root-branch: "true"`, so a branch run with `scripts/argocd-bootstrap.sh <branch>` uses the chart from that branch
 - sync wave `2`, after `platform-config`, which creates the Gateway
 - Helm values set the image repository `ghcr.io/franklindot04/platform-engineering/<name>`, the digest of the signed image and pull policy `IfNotPresent`
+- Helm value `telemetry.configMap: telemetry`, see [Tracing](#tracing)
 - destination namespace `apps`
 - automated sync with prune and selfHeal
 
@@ -90,7 +91,7 @@ On SIGTERM the service marks itself not ready, stops accepting new connections o
 
 ## Telemetry
 
-The [observability stack](observability.md) in namespace `observability` collects this data: Prometheus scrapes the metrics, the OpenTelemetry Collector receives traces and reads logs from namespace `apps`, and Grafana shows them.
+In the full profile, the [observability stack](observability.md) in namespace `observability` collects this data: Prometheus scrapes the metrics, the OpenTelemetry Collector receives traces and reads logs from namespace `apps`, and Grafana shows them.
 
 ### Metrics
 
@@ -98,14 +99,25 @@ The pod has the annotations `prometheus.io/scrape: "true"`, `prometheus.io/port:
 
 ### Tracing
 
-Tracing is off by default. Set the chart value `telemetry.otlpEndpoint` to an OTLP HTTP endpoint to turn it on:
+Tracing is off by default. Two chart values turn it on:
+
+| Value | Default | Effect |
+| --- | --- | --- |
+| `telemetry.configMap` | `""` | The container gets every key of that ConfigMap as an environment variable, through `envFrom` with `optional: true`. The pod starts when the ConfigMap does not exist |
+| `telemetry.otlpEndpoint` | `""` | The container gets `OTEL_EXPORTER_OTLP_ENDPOINT` with that value. Use it to set the address directly |
+
+On the platform, set the ConfigMap in the service's Application:
 
 ```yaml
 telemetry:
-  otlpEndpoint: http://otel-collector.observability.svc:4318
+  configMap: telemetry
 ```
 
-The container then gets `OTEL_EXPORTER_OTLP_ENDPOINT`. The service creates a tracer provider with the OTLP HTTP trace exporter, sets `service.name` and `service.version` on the resource, and starts a span for each request on the main port. Incoming W3C `traceparent` headers are continued. Spans are flushed on shutdown. Without the variable, nothing is exported.
+The full profile creates the ConfigMap `telemetry` in namespace `apps` with `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.observability.svc:4318`. The core profile does not create it, so tracing stays off on the local cluster. See [observability](observability.md#data-flow).
+
+The variables are read only when the container starts. A pod that started before the ConfigMap existed needs a restart. When both values set `OTEL_EXPORTER_OTLP_ENDPOINT`, `telemetry.otlpEndpoint` wins.
+
+With the endpoint set, the service creates a tracer provider with the OTLP HTTP trace exporter, sets `service.name` and `service.version` on the resource, and starts a span for each request on the main port. Incoming W3C `traceparent` headers are continued. Spans are flushed on shutdown. Without the variable, nothing is exported.
 
 The chart always sets `OTEL_SERVICE_NAME` to the service name.
 

@@ -69,9 +69,14 @@ The chart exposes both ports:
 - Service ports `http` (80 to 8080) and `metrics` (9090). The HTTPRoute uses port 80 only.
 - pod annotations `prometheus.io/scrape: "true"`, `prometheus.io/port: "9090"` and `prometheus.io/path: /metrics`
 
-It always sets `OTEL_SERVICE_NAME` to the service name. Set `telemetry.otlpEndpoint` to turn tracing on: the container then gets `OTEL_EXPORTER_OTLP_ENDPOINT` with that value. The default is empty, so tracing is off.
+It always sets `OTEL_SERVICE_NAME` to the service name. Tracing is off by default. Two values turn it on:
 
-On the platform, Prometheus scrapes the metrics port and the OpenTelemetry Collector receives traces at `http://otel-collector.observability.svc:4318`. Set that as `telemetry.otlpEndpoint` in the service's Application. See `docs/observability.md` in the repo root.
+- `telemetry.otlpEndpoint`: the container gets `OTEL_EXPORTER_OTLP_ENDPOINT` with that value.
+- `telemetry.configMap`: the container gets every key of that ConfigMap as an environment variable, through `envFrom` with `optional: true`. The pod starts when the ConfigMap does not exist. The variables are read only when the container starts.
+
+When both set `OTEL_EXPORTER_OTLP_ENDPOINT`, `telemetry.otlpEndpoint` wins.
+
+On the platform, set `telemetry.configMap: telemetry` in the service's Application. The full profile creates the ConfigMap `telemetry` in namespace `apps` with the collector address. The core profile does not, so tracing stays off there. See `docs/observability.md` in the repo root.
 
 ## Run and test
 

@@ -27,8 +27,13 @@ service:
 
 telemetry:
   # OTLP HTTP endpoint for traces, in the form http://<collector host>:4318.
-  # Empty means tracing is off.
+  # Empty means tracing is off, unless configMap below sets the endpoint.
   otlpEndpoint: ""
+  # Name of a ConfigMap in the release namespace whose keys become environment variables,
+  # for example OTEL_EXPORTER_OTLP_ENDPOINT. The ConfigMap is optional: the pod starts
+  # without it. The variables are read only when the container starts.
+  # otlpEndpoint takes precedence when both set the endpoint.
+  configMap: ""
 
 route:
   enabled: true
