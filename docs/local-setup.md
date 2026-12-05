@@ -25,6 +25,8 @@ The cluster scripts use kind, kubectl and docker. They do not use helm.
 
 Docker Desktop needs at least 6 GB of memory. One node runs both the control plane and workloads to keep memory use low.
 
+The local cluster runs the core profile: add-ons, policies and services, without the observability stack. The stack needs more memory than the local cluster has and runs in the full profile only. See [Argo CD](argocd.md#profiles) and [ADR 0007](adr/0007-cluster-profiles.md).
+
 ## Create the cluster
 
 Start Docker Desktop, then run:
@@ -41,7 +43,7 @@ The kubectl context is `kind-platform`:
 kubectl get nodes --context kind-platform
 ```
 
-Next step: install Argo CD. See [Argo CD](argocd.md).
+Next step: install Argo CD with the core profile, the default. See [Argo CD](argocd.md).
 
 ## Remove the cluster
 
