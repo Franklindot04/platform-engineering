@@ -1,5 +1,12 @@
 # portal
 
-Status: planned, not built.
+The developer portal, a Backstage app. It runs locally, outside the cluster.
 
-This folder will hold the developer portal. Issue #10 adds it.
+From the repo root:
+
+```bash
+scripts/portal-token.sh
+scripts/portal-start.sh
+```
+
+See `docs/portal.md` in the repo root for the catalog, the template, the token and the CI check.
