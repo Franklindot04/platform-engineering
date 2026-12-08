@@ -61,7 +61,7 @@ Add an Application file under [gitops/apps](../gitops/apps) and list it in [gito
 
 See [Argo CD](argocd.md#add-an-application) for the general steps.
 
-The chart creates a ServiceAccount, Deployment, Service and HTTPRoute. The Service has two ports: `http` (80 to container port 8080) and `metrics` (9090). The route attaches to the `https` listener of the `platform` Gateway with the hostname `<name>.platform.test` and uses port 80 only.
+The chart creates a ServiceAccount, Deployment, Service and HTTPRoute. The Service has two ports: `http` (80 to container port 8080) and `metrics` (9090). The route attaches to the `https` listener of the `platform` Gateway with the hostname `<name>.platform.test` and uses port 80 only. The listener is set by `route.parentRef.sectionName` in the chart values. Plain HTTP requests go to the `http` listener, where the route `http-to-https` answers with a 301 to HTTPS, see [add-ons](addons.md#routing).
 
 Call the service through the Gateway. The CA file comes from [add-ons](addons.md#test-the-route).
 
