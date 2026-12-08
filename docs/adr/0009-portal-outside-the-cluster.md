@@ -21,7 +21,7 @@ Inside the cluster, the portal would need:
 
 Run the portal locally, outside the cluster:
 
-- `scripts/portal-start.sh` starts the app on port 3000 and the backend on port 7007.
+- `scripts/portal-start.sh` starts the backend on port 7007 and, once it answers, the app on port 3000.
 - The catalog is read from files in the repo, starting at `catalog/all.yaml`, into an in-memory database.
 - Sign-in is the guest provider, mapped to the user `guest` in group `platform`.
 - The GitHub token is in `portal/.env`, written by `scripts/portal-token.sh` and ignored by git.
