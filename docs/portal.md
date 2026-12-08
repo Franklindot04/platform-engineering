@@ -77,7 +77,7 @@ The template in [templates/portal-template.yaml](../templates/portal-template.ya
 
 1. `fetch:plain` copies `./go-service`, which is [templates/go-service](../templates/go-service), into `services/<name>` in a temporary workspace.
 2. `platform:service:rename` sets the service name in the copy.
-3. `publish:github:pull-request` opens a pull request on the branch `feat/new-service-<name>`. Its description lists the steps that are still done by hand: test the service, load the image, add the Application, and add the service to the matrix in `.github/workflows/services.yml`.
+3. `publish:github:pull-request` opens a pull request on the branch `feat/new-service-<name>`, titled `Add the <name> service`, with a commit of the same message. The description is Markdown with two headings: What changed, with the new folder and the description you entered, and Next steps, with the steps that are still done by hand: test the service, load the image, add the Application, and add the service to the matrix in `.github/workflows/services.yml`. The next steps use the same wording as the end of `scripts/new-service.sh`. When one changes, change the other.
 
 The result page links to the pull request and to the component `<name>` in the catalog. The component shows up after the pull request is merged and the portal reads the catalog again, for example after a restart.
 

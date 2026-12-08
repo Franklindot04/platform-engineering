@@ -55,19 +55,24 @@ spec:
       input:
         repoUrl: github.com?owner=Franklindot04&repo=platform-engineering
         branchName: feat/new-service-${{ parameters.name }}
-        title: add the service ${{ parameters.name }}
+        title: Add the ${{ parameters.name }} service
+        commitMessage: Add the ${{ parameters.name }} service
+        # The next steps use the same wording as the end of scripts/new-service.sh. Keep them in step.
+        # Step 3 stays on one line, as in the script.
+        # yamllint disable rule:line-length
         description: |
-          Adds services/${{ parameters.name }} from templates/go-service.
+          ## What changed
 
-          ${{ parameters.description }}
+          - Added `services/${{ parameters.name }}`, created from `templates/go-service` in the developer portal.
+          - ${{ parameters.description }}
 
-          Created from the portal template go-service. The remaining steps are by hand:
+          ## Next steps
 
-          1. Test it: cd services/${{ parameters.name }} && go vet ./... && go test ./...
-          2. Build the image and load it into the cluster: scripts/load-image.sh ${{ parameters.name }}
-          3. Deploy it: add an Application in gitops/apps/${{ parameters.name }}.yaml and list it in
-             gitops/apps/kustomization.yaml. See docs/templates.md.
-          4. Add services/${{ parameters.name }} to the matrix in .github/workflows/services.yml.
+          1. Test it: `cd services/${{ parameters.name }} && go vet ./... && go test ./...`
+          2. Build the image and load it into the cluster: `scripts/load-image.sh ${{ parameters.name }}`
+          3. Deploy it: add an Application in `gitops/apps/${{ parameters.name }}.yaml` and list it in `gitops/apps/kustomization.yaml`. See `docs/templates.md`.
+          4. Add `services/${{ parameters.name }}` to the matrix in `.github/workflows/services.yml`.
+        # yamllint enable rule:line-length
 
   output:
     links:
