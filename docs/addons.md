@@ -11,7 +11,7 @@ Core profile:
 | [traefik](../gitops/apps/traefik.yaml) | chart 43.0.0, Traefik v3.8.0 | `traefik` | Routes traffic into the cluster |
 | [kyverno](../gitops/apps/kyverno.yaml) | chart 3.10.0 | `kyverno` | Admission policies, see [cluster policies](policies.md) |
 | [policies](../gitops/apps/policies.yaml) | this repo | none | Kyverno policies from [policies](../policies) |
-| [platform-config](../gitops/apps/platform-config.yaml) | this repo | several | Certificates and the Gateway |
+| [platform-config](../gitops/apps/platform-config.yaml) | this repo | several | Certificates, the Gateway and the HTTP to HTTPS redirect |
 
 Kind clusters only, through `root-kind`, in addition to core. GKE runs its own metrics-server:
 
@@ -68,14 +68,18 @@ Inside `platform-config`, waves order the resources in [gitops/platform-config](
 | 2 | ClusterIssuer `local-ca` |
 | 3 | Certificate `platform-wildcard`, in namespace `traefik` |
 | 4 | Gateway `platform`, in namespace `traefik` |
+| 5 | HTTPRoute `http-to-https`, in namespace `apps` |
 
 ## Routing
 
 - Traefik listens on ports 8000 (`web`) and 8443 (`websecure`) in its pod. Host ports 80 and 443 on the node map to them.
 - Gateway listener ports must match the Traefik ports, so the `platform` Gateway uses 8000 and 8443.
-- The Gateway accepts routes for `*.platform.test` from namespaces with the label `app.kubernetes.io/part-of: platform-engineering`.
+- The Gateway has two listeners for `*.platform.test`: `http` on 8000 and `https` on 8443. Both accept routes from namespaces with the label `app.kubernetes.io/part-of: platform-engineering`.
+- Service routes attach to the `https` listener through `route.parentRef.sectionName` in the chart values. No service is served on the `http` listener.
 - TLS uses the `platform-wildcard` certificate, signed by the local CA. Browsers and curl do not trust the local CA by default.
 - The Traefik dashboard and the Traefik CRDs are not installed. Plain Ingress is enabled.
+
+Plain HTTP on `*.platform.test` gets a 301 to HTTPS from the HTTPRoute `http-to-https` in [gitops/platform-config/http-redirect.yaml](../gitops/platform-config/http-redirect.yaml). It attaches to the `http` listener and has no backend. It lives in namespace `apps`, because `traefik` does not have the label the listener asks for. The redirect sets no port, so the `Location` header points at the default HTTPS port 443.
 
 ## Test the route
 

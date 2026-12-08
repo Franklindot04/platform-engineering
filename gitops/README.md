@@ -7,7 +7,7 @@
 - [root-kind-app.yaml](root-kind-app.yaml): the root application for kind clusters. It syncs `apps-kind`. The bootstrap script applies it when the kube context starts with `kind-`.
 - [apps-kind](apps-kind): applications for kind clusters only, listed in [apps-kind/kustomization.yaml](apps-kind/kustomization.yaml). Today only metrics-server, because GKE runs its own.
 - [namespaces](namespaces): namespaces, synced by the `namespaces` application. `observability` is in core, so it exists in both profiles and is empty in core. It has no platform label, so the cluster policies do not apply there.
-- [platform-config](platform-config): certificates and the Gateway, synced by the `platform-config` application.
+- [platform-config](platform-config): certificates, the Gateway and the HTTP to HTTPS redirect, synced by the `platform-config` application.
 
 Kyverno is installed by [apps/kyverno.yaml](apps/kyverno.yaml). [apps/policies.yaml](apps/policies.yaml) applies the policies in [policies](../policies) and the exceptions in [policies/exceptions](../policies/exceptions).
 

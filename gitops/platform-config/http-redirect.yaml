@@ -1,0 +1,27 @@
+# Sends plain HTTP requests for *.platform.test to HTTPS with a 301.
+# It lives in namespace apps because the http listener accepts routes only from
+# namespaces with the label app.kubernetes.io/part-of: platform-engineering.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https
+  namespace: apps
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: platform
+      namespace: traefik
+      sectionName: http
+  hostnames:
+    - "*.platform.test"
+  rules:
+    # No port is set, so the redirect goes to the default HTTPS port and the
+    # Location header carries no port.
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
