@@ -41,24 +41,25 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md). For the cloud environment on Google Cloud, see [docs/cloud.md](docs/cloud.md). The local cluster runs the core profile, without the observability stack. See [docs/argocd.md](docs/argocd.md#profiles).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md). For the cloud environment on Google Cloud, see [docs/cloud.md](docs/cloud.md). For the developer portal, its catalog and the service template, see [docs/portal.md](docs/portal.md). The local cluster runs the core profile, without the observability stack. See [docs/argocd.md](docs/argocd.md#profiles).
 
 ## Repo layout
 
-Except for `docs`, `docs/adr`, `gitops`, `infrastructure`, `observability`, `platform`, `policies`, `scripts`, `services` and `templates`, each folder holds only a README for now.
+Except for `catalog`, `docs`, `docs/adr`, `gitops`, `infrastructure`, `observability`, `platform`, `policies`, `portal`, `scripts`, `services` and `templates`, each folder holds only a README for now.
 
 - [docs/adr](docs/adr): decision records (#1)
 - [platform](platform): kind config (#3), Argo CD values (#4)
 - [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8), core and full profiles (#9)
 - [gitops/apps-full](gitops/apps-full): observability applications for the full profile, applied with `root-full` (#9)
 - [gitops/apps-kind](gitops/apps-kind): applications for kind clusters only, applied with `root-kind`: metrics-server (#11)
-- [templates](templates): service templates, starting with a Go service (#6)
+- [templates](templates): service templates, starting with a Go service (#6), and its portal template in `templates/backstage` (#10)
 - [services](services): services created from the templates, starting with `hello` (#6)
 - [policies](policies): Kyverno policies and their CLI tests (#8)
 - [observability](observability): Grafana dashboards and alert rule tests (#9)
-- [portal](portal): developer portal (planned, #10)
+- [portal](portal): developer portal, a Backstage app that runs locally (#10)
+- [catalog](catalog): the portal catalog: group, system, clusters and platform components (#10)
 - [infrastructure](infrastructure): Terraform for the cloud environment on Google Cloud: the foundation and the session cluster (#11)
-- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6), cloud session scripts (#11)
+- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6), cloud session scripts (#11), portal scripts (#10)
 
 ## Decisions
 

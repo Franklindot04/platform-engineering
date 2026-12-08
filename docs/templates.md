@@ -4,7 +4,14 @@ The first template is [templates/go-service](../templates/go-service): a Go HTTP
 
 ## Create a service
 
-From the repo root:
+There are two ways to create a service. Both give the same result:
+
+- `scripts/new-service.sh <name>` creates the folder in your checkout.
+- The template `Go service` in the [developer portal](portal.md#create-a-service-from-the-portal) opens a pull request with the folder.
+
+The two replacements, first `templates/go-service` with `services/<name>`, then `go-service` with `<name>`, are in both places: in `scripts/new-service.sh` and in the portal action `platform:service:rename`. They must stay the same. A change to one needs the same change to the other.
+
+With the script, from the repo root:
 
 ```bash
 scripts/new-service.sh <name>
@@ -18,6 +25,7 @@ It copies the template to `services/<name>` and replaces `go-service` with the n
 - the `SERVICE_NAME` default in `main.go`
 - the chart name in `chart/Chart.yaml`
 - the image repository and route hostname in `chart/values.yaml`
+- the component name and source location in `catalog-info.yaml`, so the service shows up in the [portal catalog](portal.md#add-a-component-to-the-catalog)
 - the README
 
 Then check the new service:
