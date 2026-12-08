@@ -32,7 +32,7 @@ Options compared, from the public pricing pages "Google Kubernetes Engine pricin
 ## Consequences
 
 - Spot nodes can be reclaimed at any time. This is acceptable for test sessions: the session is run again.
-- GKE ships its own metrics-server. The platform's metrics-server application will run on kind only (planned in the second part of #11).
+- GKE ships its own metrics-server. The platform's metrics-server application runs on kind only, from `gitops/apps-kind`.
 - One zone and one node: no high availability.
 - The budget alert notifies. It does not stop spending.
 - Nothing is reachable from the internet. Every UI is opened with a port-forward.

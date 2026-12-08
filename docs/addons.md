@@ -1,6 +1,6 @@
 # Add-ons
 
-Argo CD installs the add-ons from the applications in [gitops/apps](../gitops/apps), the core profile, and the observability stack from [gitops/apps-full](../gitops/apps-full), the full profile only. See [Argo CD](argocd.md#profiles). Versions are pinned in each application file.
+Argo CD installs the add-ons from the applications in [gitops/apps](../gitops/apps), the core profile, the observability stack from [gitops/apps-full](../gitops/apps-full), the full profile only, and metrics-server from [gitops/apps-kind](../gitops/apps-kind), on kind clusters only. See [Argo CD](argocd.md#profiles). Versions are pinned in each application file.
 
 Core profile:
 
@@ -9,10 +9,15 @@ Core profile:
 | [gateway-api-crds](../gitops/apps/gateway-api-crds.yaml) | Gateway API v1.7.0, standard channel | none | Adds the Gateway API resource types |
 | [cert-manager](../gitops/apps/cert-manager.yaml) | chart v1.21.3 | `cert-manager` | Issues and renews TLS certificates |
 | [traefik](../gitops/apps/traefik.yaml) | chart 43.0.0, Traefik v3.8.0 | `traefik` | Routes traffic into the cluster |
-| [metrics-server](../gitops/apps/metrics-server.yaml) | chart 3.14.0 | `kube-system` | Serves CPU and memory use for `kubectl top` |
 | [kyverno](../gitops/apps/kyverno.yaml) | chart 3.10.0 | `kyverno` | Admission policies, see [cluster policies](policies.md) |
 | [policies](../gitops/apps/policies.yaml) | this repo | none | Kyverno policies from [policies](../policies) |
 | [platform-config](../gitops/apps/platform-config.yaml) | this repo | several | Certificates and the Gateway |
+
+Kind clusters only, through `root-kind`, in addition to core. GKE runs its own metrics-server:
+
+| Application | Version | Namespace | What it does |
+| --- | --- | --- | --- |
+| [metrics-server](../gitops/apps-kind/metrics-server.yaml) | chart 3.14.0 | `kube-system` | Serves CPU and memory use for `kubectl top` |
 
 Full profile only, in addition to core:
 
@@ -27,7 +32,7 @@ Full profile only, in addition to core:
 
 ## Sync order
 
-Argo CD syncs the applications in waves. Each wave waits until the one before it is healthy. `root` and `root-full` each order their own children and sync in parallel. See [Argo CD](argocd.md#sync-waves).
+Argo CD syncs the applications in waves. Each wave waits until the one before it is healthy. `root`, `root-full` and `root-kind` each order their own children and sync in parallel. See [Argo CD](argocd.md#sync-waves).
 
 `root`, core profile:
 
@@ -36,7 +41,7 @@ Argo CD syncs the applications in waves. Each wave waits until the one before it
 | -3 | `gateway-api-crds` |
 | -2 | `cert-manager` |
 | -1 | `traefik`, `kyverno` |
-| 0 | `metrics-server`, `namespaces`, `policies` |
+| 0 | `namespaces`, `policies` |
 | 1 | `platform-config` |
 | 2 | `hello`, see [service templates](templates.md) |
 
@@ -47,6 +52,12 @@ Argo CD syncs the applications in waves. Each wave waits until the one before it
 | 0 | `prometheus`, `loki`, `tempo` |
 | 1 | `otel-collector`, `grafana` |
 | 2 | `observability-config` |
+
+`root-kind`, kind clusters only:
+
+| Wave | Applications |
+| --- | --- |
+| 0 | `metrics-server` |
 
 Inside `platform-config`, waves order the resources in [gitops/platform-config](../gitops/platform-config):
 

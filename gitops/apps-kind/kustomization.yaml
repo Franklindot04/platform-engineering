@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Applications for kind clusters only. The root-kind application syncs them on top of the core
+# profile in ../apps. GKE runs its own metrics-server, so this list is not applied there.
+resources:
+  - metrics-server.yaml

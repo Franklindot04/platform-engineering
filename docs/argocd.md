@@ -7,6 +7,7 @@ Argo CD syncs the applications under [gitops](../gitops) to the cluster. Which a
 - Argo CD v3.6.4, from the argo-cd Helm chart 10.20.4, in namespace `argocd`. The values are in [platform/argocd/values.yaml](../platform/argocd/values.yaml).
 - The `root` application from [gitops/root-app.yaml](../gitops/root-app.yaml). It syncs the applications in `gitops/apps`.
 - In the full profile, also the `root-full` application from [gitops/root-full-app.yaml](../gitops/root-full-app.yaml). It syncs the applications in `gitops/apps-full`.
+- On kind clusters, also the `root-kind` application from [gitops/root-kind-app.yaml](../gitops/root-kind-app.yaml). It syncs the applications in `gitops/apps-kind`, today only metrics-server.
 
 The repo is public, so Argo CD needs no repo credentials.
 
@@ -18,13 +19,13 @@ The repo is public, so Argo CD needs no repo credentials.
    scripts/cluster-up.sh
    ```
 
-2. Install Argo CD and apply the root application. Applications follow `main`. With no `--profile`, the profile is core.
+2. Install Argo CD and apply the root application. Applications follow `main`. With no `--profile`, the profile is core. With no `--context`, the kube context is `kind-platform`.
 
    ```bash
    scripts/argocd-bootstrap.sh
    ```
 
-To run it again, use the same command. It upgrades the release and applies the root application again. The script prints the profile and branch in use.
+To run it again, use the same command. It upgrades the release and applies the root application again. The script prints the context, profile and branch in use.
 
 ## Profiles
 
@@ -33,7 +34,7 @@ The script takes `--profile core` or `--profile full`. The decision is in [ADR 0
 | Profile | Root applications | Applications | Where |
 | --- | --- | --- | --- |
 | core | `root` | [gitops/apps](../gitops/apps): add-ons, policies, namespaces and services | The local kind cluster |
-| full | `root` and `root-full` | core plus [gitops/apps-full](../gitops/apps-full): the [observability stack](observability.md) | A cluster with more memory, such as the cloud cluster planned in #11 |
+| full | `root` and `root-full` | core plus [gitops/apps-full](../gitops/apps-full): the [observability stack](observability.md) | A cluster with more memory, such as the GKE session cluster, see [cloud environment](cloud.md#sessions) |
 
 To bootstrap the full profile:
 
@@ -46,6 +47,18 @@ With full, the script also:
 1. Applies `root-full` with the same branch handling as `root`.
 2. Waits up to 15 minutes until the ConfigMap `telemetry` exists in namespace `apps`. The `observability-config` application creates it in the last sync wave of `root-full`.
 3. Restarts every deployment in `apps` with `kubectl rollout restart`, because services read the collector address only when they start.
+
+## Context
+
+`--context NAME` sets the kube context for every `helm` and `kubectl` call. The default is `kind-platform`, so calls without `--context` work as before.
+
+When the context starts with `kind-`, the script also applies `root-kind` with the same branch handling as `root`. `root-kind` syncs [gitops/apps-kind](../gitops/apps-kind): metrics-server, because kind has none. GKE runs its own metrics-server, so other contexts do not get `root-kind`.
+
+For the GKE session cluster:
+
+```bash
+scripts/argocd-bootstrap.sh --context gke-platform --profile full
+```
 
 The namespace `observability` is in core, in [gitops/namespaces](../gitops/namespaces). An empty namespace uses no memory, and the `namespaces` application stays the only one that creates namespaces.
 
@@ -67,7 +80,7 @@ scripts/argocd-bootstrap.sh --profile full <branch>
 
 The script sets the branch in two places in each root application before it applies it:
 
-- `targetRevision`, so root reads `gitops/apps`, and root-full reads `gitops/apps-full`, from the branch.
+- `targetRevision`, so root reads `gitops/apps`, root-full reads `gitops/apps-full` and root-kind reads `gitops/apps-kind`, from the branch.
 - The kustomize patch value, so each root sets the same branch on every child application with the label `follow-root-branch: "true"`.
 
 The files in git keep `main`. Root renders the children with the patch, so `selfHeal` keeps them on the branch.
@@ -94,8 +107,8 @@ Argo CD serves the UI without TLS. The port-forward listens on 127.0.0.1 only.
 
 ## Add an application
 
-1. Add one Application file per component under `gitops/apps`, or under `gitops/apps-full` for a part of the observability stack.
-2. Add the file name to the `kustomization.yaml` in the same folder: [gitops/apps/kustomization.yaml](../gitops/apps/kustomization.yaml) or [gitops/apps-full/kustomization.yaml](../gitops/apps-full/kustomization.yaml).
+1. Add one Application file per component under `gitops/apps`, under `gitops/apps-full` for a part of the observability stack, or under `gitops/apps-kind` for a component that only kind clusters need.
+2. Add the file name to the `kustomization.yaml` in the same folder: [gitops/apps/kustomization.yaml](../gitops/apps/kustomization.yaml), [gitops/apps-full/kustomization.yaml](../gitops/apps-full/kustomization.yaml) or [gitops/apps-kind/kustomization.yaml](../gitops/apps-kind/kustomization.yaml).
 3. If the application reads from this repo, add the label `follow-root-branch: "true"`. Leave it out when the application uses a Helm chart or another repo.
 4. If it must sync before or after other applications, set a sync wave.
 
@@ -103,7 +116,7 @@ When an Application file is removed, its root application deletes the Applicatio
 
 ## Sync waves
 
-The annotation `argocd.argoproj.io/sync-wave` sets the order. Lower numbers sync first, and the default is 0. Root waits until every application in a wave is healthy before it starts the next one. `root` and `root-full` order their own children only. They sync in parallel. The order is in [add-ons](addons.md#sync-order).
+The annotation `argocd.argoproj.io/sync-wave` sets the order. Lower numbers sync first, and the default is 0. Root waits until every application in a wave is healthy before it starts the next one. `root`, `root-full` and `root-kind` order their own children only. They sync in parallel. The order is in [add-ons](addons.md#sync-order).
 
 Argo CD does not report health for Application resources by default. [platform/argocd/values.yaml](../platform/argocd/values.yaml) adds the health check from the Argo CD docs, so root can wait. The check reads the health of the child application. It does not read its sync status.
 

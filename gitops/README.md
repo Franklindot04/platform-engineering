@@ -4,6 +4,8 @@
 - [root-full-app.yaml](root-full-app.yaml): the second root application of the full profile. It syncs `apps-full`. The bootstrap script applies it only with `--profile full`.
 - [apps](apps): child applications of the core profile, one file per component, listed in [apps/kustomization.yaml](apps/kustomization.yaml).
 - [apps-full](apps-full): the observability stack, added on top of core in the full profile, listed in [apps-full/kustomization.yaml](apps-full/kustomization.yaml).
+- [root-kind-app.yaml](root-kind-app.yaml): the root application for kind clusters. It syncs `apps-kind`. The bootstrap script applies it when the kube context starts with `kind-`.
+- [apps-kind](apps-kind): applications for kind clusters only, listed in [apps-kind/kustomization.yaml](apps-kind/kustomization.yaml). Today only metrics-server, because GKE runs its own.
 - [namespaces](namespaces): namespaces, synced by the `namespaces` application. `observability` is in core, so it exists in both profiles and is empty in core. It has no platform label, so the cluster policies do not apply there.
 - [platform-config](platform-config): certificates and the Gateway, synced by the `platform-config` application.
 

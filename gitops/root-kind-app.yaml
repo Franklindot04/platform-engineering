@@ -1,0 +1,30 @@
+# Applications for kind clusters only, in gitops/apps-kind, on top of root.
+# scripts/argocd-bootstrap.sh applies it when the kube context starts with kind-. See docs/argocd.md#profiles.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root-kind
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Franklindot04/platform-engineering.git
+    targetRevision: main
+    path: gitops/apps-kind
+    kustomize:
+      patches:
+        # Children with this label follow the same branch as root-kind. Keep this value equal to targetRevision above.
+        - target:
+            kind: Application
+            labelSelector: follow-root-branch=true
+          patch: |-
+            - op: replace
+              path: /spec/source/targetRevision
+              value: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
