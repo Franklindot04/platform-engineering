@@ -7,7 +7,7 @@ The first template is [templates/go-service](../templates/go-service): a Go HTTP
 There are two ways to create a service. Both give the same result:
 
 - `scripts/new-service.sh <name>` creates the folder in your checkout.
-- The template `Go service` in the [developer portal](portal.md#create-a-service-from-the-portal) opens a pull request with the folder.
+- The template `Go service` in the [developer portal](portal.md#create-a-service-from-the-portal), defined in [templates/portal-template.yaml](../templates/portal-template.yaml), opens a pull request with the folder.
 
 The two replacements, first `templates/go-service` with `services/<name>`, then `go-service` with `<name>`, are in both places: in `scripts/new-service.sh` and in the portal action `platform:service:rename`. They must stay the same. A change to one needs the same change to the other.
 

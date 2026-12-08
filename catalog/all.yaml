@@ -14,4 +14,4 @@ spec:
     - ./components.yaml
     - ../portal/catalog-info.yaml
     - ../services/*/catalog-info.yaml
-    - ../templates/backstage/go-service.yaml
+    - ../templates/portal-template.yaml

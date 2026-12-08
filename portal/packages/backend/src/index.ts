@@ -19,7 +19,7 @@ backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 backend.add(
   import('@backstage/plugin-scaffolder-backend-module-notifications'),
 );
-// platform:service:rename, used by templates/backstage/go-service.yaml
+// platform:service:rename, used by templates/portal-template.yaml
 backend.add(import('./modules/serviceRename'));
 
 // techdocs plugin

@@ -52,7 +52,7 @@ Except for `catalog`, `docs`, `docs/adr`, `gitops`, `infrastructure`, `observabi
 - [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8), core and full profiles (#9)
 - [gitops/apps-full](gitops/apps-full): observability applications for the full profile, applied with `root-full` (#9)
 - [gitops/apps-kind](gitops/apps-kind): applications for kind clusters only, applied with `root-kind`: metrics-server (#11)
-- [templates](templates): service templates, starting with a Go service (#6), and its portal template in `templates/backstage` (#10)
+- [templates](templates): service templates, starting with a Go service (#6), and its portal template `templates/portal-template.yaml` (#10)
 - [services](services): services created from the templates, starting with `hello` (#6)
 - [policies](policies): Kyverno policies and their CLI tests (#8)
 - [observability](observability): Grafana dashboards and alert rule tests (#9)

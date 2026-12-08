@@ -18,7 +18,7 @@ The catalog files are in [catalog](../catalog):
 | [clusters.yaml](../catalog/clusters.yaml) | The kind and GKE clusters |
 | [components.yaml](../catalog/components.yaml) | The platform parts |
 
-`all.yaml` also lists [portal/catalog-info.yaml](../portal/catalog-info.yaml), `services/*/catalog-info.yaml` and the template [templates/backstage/go-service.yaml](../templates/backstage/go-service.yaml). File locations accept a glob, so a new service is picked up without changing `all.yaml`.
+`all.yaml` also lists [portal/catalog-info.yaml](../portal/catalog-info.yaml), `services/*/catalog-info.yaml` and the template [templates/portal-template.yaml](../templates/portal-template.yaml). File locations accept a glob, so a new service is picked up without changing `all.yaml`.
 
 ## Create a GitHub token
 
@@ -51,11 +51,20 @@ Start it from the repo root:
 scripts/portal-start.sh
 ```
 
-The script loads `portal/.env` if it exists, without printing it, and runs `yarn start` in `portal`. Without the file the portal still starts, but the template cannot open a pull request.
+The script:
+
+1. Loads `portal/.env` if it exists, without printing it. Without the file the portal still starts, but the template cannot open a pull request.
+2. Starts the backend with `yarn workspace backend start` in the background.
+3. Waits up to 120 seconds until the backend answers on http://127.0.0.1:7007/.backstage/health/v1/readiness. If it never answers, the script stops the backend and exits with an error.
+4. Starts the app with `yarn workspace app start` in the foreground.
+
+The backend starts first and the app only once the backend answers, because starting both at once can make the backend's dev startup time out: every backend plugin fails with `IPC request 'DevDataStore.load' timed out` while the first build of the app keeps the parent process busy.
+
+Stop the portal with Ctrl+C. On Ctrl+C, an error or a normal exit, the script stops the backend and its child processes, so nothing keeps listening on port 7007. The script refuses to start when a backend already answers on port 7007.
 
 | Port | What runs there |
 | --- | --- |
-| 3000 | The app, open http://localhost:3000 |
+| 3000 | The app, open http://localhost:3000. The Grafana port-forward in [observability](observability.md#open-the-uis) uses the same port, so stop one before starting the other |
 | 7007 | The backend: catalog, scaffolder and auth |
 
 Sign in as guest. The guest is the user `guest` from `catalog/org.yaml`, a member of `platform`. The catalog lives in memory and is read again from the files when the backend starts.
@@ -64,15 +73,15 @@ Sign in as guest. The guest is the user `guest` from `catalog/org.yaml`, a membe
 
 Choose Create, then Go service, and enter a name and a short description. The name follows the rule of `scripts/new-service.sh`: a lowercase DNS label, a-z, 0-9 and -, at most 63 characters.
 
-The template in [templates/backstage/go-service.yaml](../templates/backstage/go-service.yaml) runs three steps:
+The template in [templates/portal-template.yaml](../templates/portal-template.yaml) runs three steps:
 
-1. `fetch:plain` copies [templates/go-service](../templates/go-service) into `services/<name>` in a temporary workspace.
+1. `fetch:plain` copies `./go-service`, which is [templates/go-service](../templates/go-service), into `services/<name>` in a temporary workspace.
 2. `platform:service:rename` sets the service name in the copy.
 3. `publish:github:pull-request` opens a pull request on the branch `feat/new-service-<name>`. Its description lists the steps that are still done by hand: test the service, load the image, add the Application, and add the service to the matrix in `.github/workflows/services.yml`.
 
 The result page links to the pull request and to the component `<name>` in the catalog. The component shows up after the pull request is merged and the portal reads the catalog again, for example after a restart.
 
-The template lives outside `templates/go-service`, so new services do not get a copy of it.
+The template file sits in `templates`, next to `templates/go-service` and not inside it, so new services do not get a copy of it. It cannot move to another folder: for a template read from a file location, `fetch:plain` resolves a relative url from the template file's folder and refuses a path outside it, such as `../go-service`.
 
 ### The action platform:service:rename
 

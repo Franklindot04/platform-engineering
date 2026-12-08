@@ -1,12 +1,13 @@
 # Portal template for a new Go service. It does what scripts/new-service.sh does and opens
-# a pull request with the result. It lives outside templates/go-service, so new services do
-# not get a copy. See docs/portal.md.
+# a pull request with the result. It lives next to templates/go-service, not inside it, so new
+# services do not get a copy. For a template read from a file, fetch:plain only copies folders
+# inside the template file's folder, so it must stay in templates. See docs/portal.md.
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
   name: go-service
   title: Go service
-  description: Creates services/<name> from templates/go-service and opens a pull request.
+  description: Creates a new service under services from templates/go-service and opens a pull request.
   tags:
     - go
     - service
@@ -38,7 +39,7 @@ spec:
       name: Copy the template
       action: fetch:plain
       input:
-        url: ../go-service
+        url: ./go-service
         targetPath: services/${{ parameters.name }}
 
     - id: rename
