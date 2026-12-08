@@ -1,0 +1,21 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders
+  description: Service orders, created from the Go service template.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/services/orders/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/templates.md
+      title: Service templates
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:namespaces
+    - component:platform-config

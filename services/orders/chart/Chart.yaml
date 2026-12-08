@@ -1,0 +1,6 @@
+apiVersion: v2
+name: orders
+description: A Go HTTP service created from the platform Go service template.
+type: application
+version: 0.1.0
+appVersion: "dev"
