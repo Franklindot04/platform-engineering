@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars and fill it in.
+# terraform.tfvars is git-ignored. Do not commit real values.
+
+project_id      = "your-project-id"
+billing_account = "your-billing-account-id"
+budget_amount   = 0
+budget_currency = "your-billing-currency-code"
+
+# Defaults, change only if needed.
+# region            = "europe-west1"
+# github_repository = "Franklindot04/platform-engineering"

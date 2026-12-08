@@ -3,12 +3,15 @@
 .env.*
 !.env.example
 
-# Terraform
+# Terraform. Keep *.tfvars.example and .terraform.lock.hcl in git.
 *.tfstate
 *.tfstate.*
 .terraform/
 *.tfplan
 crash.log
+terraform.tfvars
+*.auto.tfvars
+backend.hcl
 
 # Cluster credentials
 *.kubeconfig
