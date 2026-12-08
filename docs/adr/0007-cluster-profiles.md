@@ -39,3 +39,4 @@ Options compared:
 - A cluster runs one profile at a time. Running the bootstrap script with core does not remove `root-full` from a cluster that had full.
 - Services read the collector address only when the container starts. The bootstrap script restarts the deployments in `apps` after the ConfigMap exists. A service that starts before it has tracing off until its next restart.
 - A new observability application goes in `gitops/apps-full`, not `gitops/apps`.
+- metrics-server is not part of core. It is in `gitops/apps-kind`, applied by `root-kind` on kind clusters only, because GKE runs its own. See [Argo CD](../argocd.md#context).

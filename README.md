@@ -14,9 +14,9 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 6 | Add the first service template (#6) | Done |
 | 7 | Build, scan and sign images (#7) | Done |
 | 8 | Enforce cluster policies (#8) | Done |
-| 9 | Add metrics, logs and traces (#9) | In progress. Runs in the full profile only, checked on the cloud cluster in #11 |
+| 9 | Add metrics, logs and traces (#9) | Done. Runs in the full profile only, checked on the cloud cluster |
 | 10 | Add a developer portal (#10) | Planned |
-| 11 | Add a cloud environment with Terraform (#11) | In progress. The foundation exists, the cluster is planned |
+| 11 | Add a cloud environment with Terraform (#11) | Done |
 | 12 | Write the walkthrough and prepare v1.0.0 (#12) | Planned |
 
 ## Checks
@@ -51,13 +51,14 @@ Except for `docs`, `docs/adr`, `gitops`, `infrastructure`, `observability`, `pla
 - [platform](platform): kind config (#3), Argo CD values (#4)
 - [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8), core and full profiles (#9)
 - [gitops/apps-full](gitops/apps-full): observability applications for the full profile, applied with `root-full` (#9)
+- [gitops/apps-kind](gitops/apps-kind): applications for kind clusters only, applied with `root-kind`: metrics-server (#11)
 - [templates](templates): service templates, starting with a Go service (#6)
 - [services](services): services created from the templates, starting with `hello` (#6)
 - [policies](policies): Kyverno policies and their CLI tests (#8)
 - [observability](observability): Grafana dashboards and alert rule tests (#9)
 - [portal](portal): developer portal (planned, #10)
-- [infrastructure](infrastructure): Terraform for the cloud environment: the foundation on Google Cloud (#11), the cluster (planned, #11)
-- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6)
+- [infrastructure](infrastructure): Terraform for the cloud environment on Google Cloud: the foundation and the session cluster (#11)
+- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6), cloud session scripts (#11)
 
 ## Decisions
 

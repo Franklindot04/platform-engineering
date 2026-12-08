@@ -47,3 +47,73 @@ jobs:
             terraform -chdir="$dir" validate
             echo "::endgroup::"
           done
+
+  # Plans infrastructure/cluster against the project. Pull requests only. The steps run only once
+  # the repository secrets from docs/cloud.md are set. The plan file is not uploaded.
+  plan:
+    name: plan
+    needs: validate
+    # Secrets cannot be used in a job-level if, so the steps check HAS_CLOUD.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HAS_CLOUD: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
+    steps:
+      - name: skip without cloud secrets
+        if: env.HAS_CLOUD != 'true'
+        run: echo "the cloud secrets are not set, no plan"
+      - name: mask the project number
+        if: env.HAS_CLOUD == 'true'
+        env:
+          WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+        run: |
+          # Secrets are masked by the runner. The project number is derived from the provider name, so mask it too.
+          project_number="${WORKLOAD_IDENTITY_PROVIDER#projects/}"
+          project_number="${project_number%%/*}"
+          if [[ -n "$project_number" ]]; then
+            echo "::add-mask::$project_number"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: env.HAS_CLOUD == 'true'
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093  # v3.0.0
+        if: env.HAS_CLOUD == 'true'
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_PLAN_SERVICE_ACCOUNT }}
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
+        if: env.HAS_CLOUD == 'true'
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: terraform init
+        if: env.HAS_CLOUD == 'true'
+        env:
+          STATE_BUCKET: ${{ secrets.GCP_STATE_BUCKET }}
+        run: |
+          if ! terraform -chdir=infrastructure/cluster init -input=false -no-color \
+            -backend-config="bucket=$STATE_BUCKET" > "$RUNNER_TEMP/init.txt" 2>&1; then
+            grep -E 'Error' "$RUNNER_TEMP/init.txt" >&2 || true
+            exit 1
+          fi
+          echo "initialized infrastructure/cluster"
+      - name: terraform plan
+        if: env.HAS_CLOUD == 'true'
+        env:
+          TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          status=0
+          terraform -chdir=infrastructure/cluster plan -lock=false -input=false -no-color \
+            > "$RUNNER_TEMP/plan.txt" 2>&1 || status=$?
+          # Only the resource lines and the summary. Attribute values stay in the file on the runner.
+          grep -E '^  # |^Plan:|^No changes\.' "$RUNNER_TEMP/plan.txt" || true
+          if [[ $status -ne 0 ]]; then
+            grep -E 'Error' "$RUNNER_TEMP/plan.txt" >&2 || true
+            exit "$status"
+          fi

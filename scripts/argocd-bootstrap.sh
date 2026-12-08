@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Install Argo CD on the local cluster and apply the root application.
-# Usage: scripts/argocd-bootstrap.sh [--profile core|full] [branch]
-# The profile defaults to core and the branch to main. See docs/argocd.md#profiles.
+# Install Argo CD on a cluster and apply the root applications.
+# Usage: scripts/argocd-bootstrap.sh [--context NAME] [--profile core|full] [branch]
+# The context defaults to kind-platform, the profile to core and the branch to main.
+# A context that starts with kind- also gets root-kind. See docs/argocd.md#profiles.
 
 set -euo pipefail
 
 usage() {
-  echo "usage: $0 [--profile core|full] [branch]" >&2
+  echo "usage: $0 [--context NAME] [--profile core|full] [branch]" >&2
   exit 1
 }
 
@@ -24,6 +25,15 @@ while [[ $# -gt 0 ]]; do
       ;;
     --profile=*)
       profile="${1#--profile=}"
+      shift
+      ;;
+    --context)
+      [[ $# -ge 2 ]] || usage
+      context="$2"
+      shift 2
+      ;;
+    --context=*)
+      context="${1#--context=}"
       shift
       ;;
     -h | --help)
@@ -51,6 +61,11 @@ case "$profile" in
     ;;
 esac
 
+if [[ ! "$context" =~ ^[A-Za-z0-9][A-Za-z0-9._@:-]*$ ]]; then
+  echo "error: context name $context has unsupported characters" >&2
+  exit 1
+fi
+
 if [[ ! "$branch" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
   echo "error: branch name $branch has unsupported characters" >&2
   exit 1
@@ -64,11 +79,15 @@ for tool in kubectl helm; do
 done
 
 if ! kubectl config get-contexts "$context" >/dev/null 2>&1; then
-  echo "error: kube context $context does not exist, run scripts/cluster-up.sh first" >&2
+  if [[ "$context" == kind-* ]]; then
+    echo "error: kube context $context does not exist, run scripts/cluster-up.sh first" >&2
+  else
+    echo "error: kube context $context does not exist, run scripts/cloud-up.sh first for gke-platform" >&2
+  fi
   exit 1
 fi
 
-echo "profile: $profile, branch: $branch"
+echo "context: $context, profile: $profile, branch: $branch"
 
 helm upgrade --install argocd argo-cd \
   --repo https://argoproj.github.io/argo-helm \
@@ -88,6 +107,11 @@ apply_root() {
 }
 
 apply_root root-app.yaml
+
+# kind has no metrics-server of its own. GKE runs its own, so root-kind is for kind only.
+if [[ "$context" == kind-* ]]; then
+  apply_root root-kind-app.yaml
+fi
 
 if [[ "$profile" == "full" ]]; then
   apply_root root-full-app.yaml
