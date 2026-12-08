@@ -15,7 +15,7 @@ A platform that will give teams service templates, self-service infrastructure, 
 | 7 | Build, scan and sign images (#7) | Done |
 | 8 | Enforce cluster policies (#8) | Done |
 | 9 | Add metrics, logs and traces (#9) | Done. Runs in the full profile only, checked on the cloud cluster |
-| 10 | Add a developer portal (#10) | Planned |
+| 10 | Add a developer portal (#10) | Done |
 | 11 | Add a cloud environment with Terraform (#11) | Done |
 | 12 | Write the walkthrough and prepare v1.0.0 (#12) | Planned |
 
