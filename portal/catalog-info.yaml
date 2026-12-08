@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: portal
+  title: Developer portal
+  description: Backstage app with the catalog of the platform and the template for new services. Runs locally.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/portal/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/portal.md
+      title: Developer portal
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
