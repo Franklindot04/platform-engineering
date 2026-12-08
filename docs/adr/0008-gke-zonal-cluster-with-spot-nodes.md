@@ -18,7 +18,7 @@ Use GKE Standard:
 
 - One zonal cluster in `europe-west1`, with one Spot node pool of a single `e2-standard-4` node.
 - The cluster is created at the start of a session and destroyed after it. The project, the state bucket and the identity setup stay.
-- A budget alert on the project is created first, before any billable resource.
+- A budget alert on the project is created first, before any billable resource. The budget counts usage before credits, so the alerts fire while credits are being used.
 - CI authenticates with Workload Identity Federation. GitHub's OIDC token is exchanged for a short-lived token of a service account. No key is stored.
 - The control plane is reached through its DNS-based endpoint with Google sign-in, so no IP allowlist is kept.
 - Traefik stays inside the cluster and is reached with `kubectl port-forward`, so no public load balancer is created.

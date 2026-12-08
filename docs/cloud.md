@@ -11,7 +11,7 @@ Issue #11 builds it in two parts. The first part, the foundation, exists today. 
 | Resource | Purpose |
 | --- | --- |
 | Project services | Enables the APIs for budgets, resource manager, service usage, storage, compute, GKE, IAM, IAM credentials and security token service. Destroying the configuration leaves them on |
-| Budget `platform-engineering sessions` | Budget alert for this project only. Alerts at 50%, 90% and 100% of current spend and at 100% of forecasted spend. Emails go to the billing account admins and users |
+| Budget `platform-engineering sessions` | Budget alert for this project only. Alerts at 50%, 90% and 100% of current spend and at 100% of forecasted spend. The budget counts usage before credits, so the alerts fire while credits are being used. Emails go to the billing account admins and users |
 | Bucket `<project_id>-tfstate` | Terraform state for the cluster configuration. Versioning on, the last 10 noncurrent versions kept, uniform bucket-level access, public access prevention enforced |
 | Workload identity pool `github` with provider `github-actions` | Lets GitHub Actions exchange its OIDC token for a short-lived Google token. Accepts tokens from the repository in `github_repository` only |
 | Service account `terraform-plan` | Identity for `terraform plan` in CI: `roles/viewer` on the project, `roles/storage.objectAdmin` on the state bucket only. Only workflows of `github_repository` can use it |

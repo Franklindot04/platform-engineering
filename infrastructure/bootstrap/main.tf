@@ -36,6 +36,8 @@ resource "google_billing_budget" "sessions" {
 
   budget_filter {
     projects = ["projects/${data.google_project.this.number}"]
+    # Count usage before credits, so the alerts fire while credits are being used.
+    credit_types_treatment = "EXCLUDE_ALL_CREDITS"
   }
 
   amount {
