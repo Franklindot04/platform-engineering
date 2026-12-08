@@ -1,0 +1,51 @@
+name: portal
+
+on:
+  pull_request:
+    paths:
+      - portal/**
+      - catalog/**
+      - templates/**
+      - services/*/catalog-info.yaml
+      - .github/workflows/portal.yml
+  push:
+    branches: [main]
+    paths:
+      - portal/**
+      - catalog/**
+      - templates/**
+      - services/*/catalog-info.yaml
+      - .github/workflows/portal.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: portal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn tsc
+      - name: test the action platform:service:rename
+        run: yarn test:rename
+        env:
+          CI: "true"
+      - run: yarn build:backend
+      - name: check the catalog
+        run: yarn check:catalog
