@@ -14,3 +14,4 @@ To add a record, copy [template.md](template.md), give it the next number and ad
 | [0006: Prometheus without the operator](0006-prometheus-without-the-operator.md) | Accepted |
 | [0007: Cluster profiles](0007-cluster-profiles.md) | Accepted |
 | [0008: GKE zonal cluster with Spot nodes](0008-gke-zonal-cluster-with-spot-nodes.md) | Accepted |
+| [0009: Portal outside the cluster](0009-portal-outside-the-cluster.md) | Accepted |

@@ -99,4 +99,4 @@ From the repo root:
 scripts/new-service.sh <name>
 ```
 
-The script copies the template to `services/<name>` and sets the name in the module path, the chart name, the `SERVICE_NAME` default, the route hostname and this README.
+The script copies the template to `services/<name>` and sets the name in the module path, the chart name, the `SERVICE_NAME` default, the route hostname, the catalog entry in `catalog-info.yaml` and this README. The developer portal creates the same service as a pull request, see `docs/portal.md` in the repo root.

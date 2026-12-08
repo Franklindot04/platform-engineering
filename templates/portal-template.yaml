@@ -1,0 +1,83 @@
+# Portal template for a new Go service. It does what scripts/new-service.sh does and opens
+# a pull request with the result. It lives next to templates/go-service, not inside it, so new
+# services do not get a copy. For a template read from a file, fetch:plain only copies folders
+# inside the template file's folder, so it must stay in templates. See docs/portal.md.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: go-service
+  title: Go service
+  description: Creates a new service under services from templates/go-service and opens a pull request.
+  tags:
+    - go
+    - service
+spec:
+  owner: group:platform
+  type: service
+  parameters:
+    - title: Service
+      required:
+        - name
+        - description
+      properties:
+        name:
+          title: Name
+          type: string
+          description: >-
+            A lowercase DNS label, a-z, 0-9 and -, at most 63 characters.
+            The same rule as scripts/new-service.sh.
+          pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'
+          maxLength: 63
+          ui:autofocus: true
+        description:
+          title: Description
+          type: string
+          description: One sentence on what the service does. It goes into the pull request.
+          maxLength: 200
+  steps:
+    - id: fetch
+      name: Copy the template
+      action: fetch:plain
+      input:
+        url: ./go-service
+        targetPath: services/${{ parameters.name }}
+
+    - id: rename
+      name: Set the service name
+      action: platform:service:rename
+      input:
+        name: ${{ parameters.name }}
+        path: services/${{ parameters.name }}
+
+    - id: publish
+      name: Open a pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=Franklindot04&repo=platform-engineering
+        branchName: feat/new-service-${{ parameters.name }}
+        title: Add the ${{ parameters.name }} service
+        commitMessage: Add the ${{ parameters.name }} service
+        # The next steps use the same wording as the end of scripts/new-service.sh. Keep them in step.
+        # Step 3 stays on one line, as in the script.
+        # yamllint disable rule:line-length
+        description: |
+          ## What changed
+
+          - Added `services/${{ parameters.name }}`, created from `templates/go-service` in the developer portal.
+          - ${{ parameters.description }}
+
+          ## Next steps
+
+          1. Test it: `cd services/${{ parameters.name }} && go vet ./... && go test ./...`
+          2. Build the image and load it into the cluster: `scripts/load-image.sh ${{ parameters.name }}`
+          3. Deploy it: add an Application in `gitops/apps/${{ parameters.name }}.yaml` and list it in `gitops/apps/kustomization.yaml`. See `docs/templates.md`.
+          4. Add `services/${{ parameters.name }}` to the matrix in `.github/workflows/services.yml`.
+        # yamllint enable rule:line-length
+
+  output:
+    links:
+      - title: Pull request
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Component in the catalog
+        icon: catalog
+        entityRef: component:default/${{ parameters.name }}

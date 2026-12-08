@@ -1,0 +1,339 @@
+# One component per platform part that the gitops folders or the bootstrap script deploy.
+# Core parts run on both clusters. Full profile parts run on the GKE cluster, metrics-server on kind only.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: argocd
+  title: Argo CD
+  description: Syncs the applications in gitops to the cluster.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/platform/argocd/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/argocd.md
+      title: Argo CD
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gateway-api-crds
+  title: Gateway API CRDs
+  description: Adds the Gateway API resource types, standard channel.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/gateway-api-crds.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/addons.md
+      title: Add-ons
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cert-manager
+  title: cert-manager
+  description: Issues and renews TLS certificates.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/cert-manager.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/addons.md
+      title: Add-ons
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: traefik
+  title: Traefik
+  description: Routes traffic into the cluster through the Gateway API.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/traefik.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/addons.md
+      title: Add-ons
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+    - component:gateway-api-crds
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kyverno
+  title: Kyverno
+  description: Admission controller that runs the cluster policies.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/kyverno.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/policies.md
+      title: Cluster policies
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cluster-policies
+  title: Cluster policies
+  description: Kyverno policies and exceptions for namespaces with the platform label.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/policies/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/policies.md
+      title: Cluster policies
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+    - component:kyverno
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: namespaces
+  title: Namespaces
+  description: The apps and observability namespaces.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/gitops/namespaces/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/argocd.md
+      title: Argo CD
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: platform-config
+  title: Platform config
+  description: Certificates, the Gateway and the HTTP to HTTPS redirect.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/gitops/platform-config/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/addons.md
+      title: Add-ons
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - resource:gke-platform
+    - component:argocd
+    - component:cert-manager
+    - component:traefik
+    - component:gateway-api-crds
+    - component:namespaces
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: metrics-server
+  title: metrics-server
+  description: Serves CPU and memory use for kubectl top. Kind clusters only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-kind/metrics-server.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/addons.md
+      title: Add-ons
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:kind-platform
+    - component:argocd
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: prometheus
+  title: Prometheus
+  description: Metrics and alerts. Full profile only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/prometheus.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/observability.md
+      title: Observability
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:gke-platform
+    - component:argocd
+    - component:namespaces
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: loki
+  title: Loki
+  description: Logs. Full profile only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/loki.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/observability.md
+      title: Observability
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:gke-platform
+    - component:argocd
+    - component:namespaces
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: tempo
+  title: Tempo
+  description: Traces. Full profile only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/tempo.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/observability.md
+      title: Observability
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:gke-platform
+    - component:argocd
+    - component:namespaces
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: otel-collector
+  title: OpenTelemetry Collector
+  description: Receives traces and reads container logs, then sends them to Tempo and Loki. Full profile only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/otel-collector.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/observability.md
+      title: Observability
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:gke-platform
+    - component:argocd
+    - component:loki
+    - component:tempo
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: grafana
+  title: Grafana
+  description: Dashboards over Prometheus, Loki and Tempo. Full profile only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/grafana.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/observability.md
+      title: Observability
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:gke-platform
+    - component:argocd
+    - component:prometheus
+    - component:loki
+    - component:tempo
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: observability-config
+  title: Observability config
+  description: Grafana dashboards and the ConfigMap telemetry. Full profile only.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/observability/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/observability.md
+      title: Observability
+spec:
+  type: platform-addon
+  lifecycle: experimental
+  owner: group:platform
+  system: platform-engineering
+  dependsOn:
+    - resource:gke-platform
+    - component:argocd
+    - component:grafana
+    - component:otel-collector
