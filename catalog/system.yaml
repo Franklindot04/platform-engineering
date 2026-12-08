@@ -1,0 +1,10 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: platform-engineering
+  description: Clusters, add-ons, policies, observability and services of the platform
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering
+      title: Repository
+spec:
+  owner: group:platform

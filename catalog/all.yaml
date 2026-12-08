@@ -1,0 +1,17 @@
+# The catalog of the platform. The portal reads this file, see docs/portal.md.
+# Relative targets must start with a dot and resolve from this folder.
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: platform-engineering
+  description: Every catalog file of the platform
+spec:
+  type: file
+  targets:
+    - ./org.yaml
+    - ./system.yaml
+    - ./clusters.yaml
+    - ./components.yaml
+    - ../portal/catalog-info.yaml
+    - ../services/*/catalog-info.yaml
+    - ../templates/backstage/go-service.yaml

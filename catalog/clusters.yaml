@@ -1,0 +1,33 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: kind-platform
+  title: Local kind cluster
+  description: The local kind cluster. It runs the core profile.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/blob/main/platform/kind-config.yaml
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/local-setup.md
+      title: Local setup
+spec:
+  type: kubernetes-cluster
+  owner: group:platform
+  system: platform-engineering
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gke-platform
+  title: GKE session cluster
+  description: The cloud cluster on GKE, created for each session. It runs the full profile.
+  annotations:
+    backstage.io/source-location:
+      url:https://github.com/Franklindot04/platform-engineering/tree/main/infrastructure/cluster/
+  links:
+    - url: https://github.com/Franklindot04/platform-engineering/blob/main/docs/cloud.md
+      title: Cloud environment
+spec:
+  type: kubernetes-cluster
+  owner: group:platform
+  system: platform-engineering

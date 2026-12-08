@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform
+  description: Owns the platform and everything in the catalog
+spec:
+  type: team
+  children: []
+---
+# The user that local guest sign-in uses, see auth.providers.guest in portal/app-config.yaml.
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: guest
+spec:
+  memberOf: [platform]

@@ -36,7 +36,8 @@ mkdir -p "$root/services"
 cp -R "$template" "$target"
 
 # Set the module path first, then the remaining uses of the template name.
-for file in go.mod main.go README.md chart/Chart.yaml chart/values.yaml; do
+# The portal action platform:service:rename runs the same two replacements, see docs/portal.md.
+for file in go.mod main.go README.md catalog-info.yaml chart/Chart.yaml chart/values.yaml; do
   path="$target/$file"
   sed -e "s|templates/go-service|services/$name|g" -e "s|go-service|$name|g" "$path" >"$path.tmp"
   mv "$path.tmp" "$path"
