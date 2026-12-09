@@ -2,7 +2,7 @@
 
 Metrics, alerts, logs, traces and dashboards for services in namespace `apps`. Argo CD installs the stack into namespace `observability` from the applications in [gitops/apps-full](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps-full). The decision to run Prometheus without the operator is in [ADR 0006](adr/0006-prometheus-without-the-operator.md).
 
-The stack runs in the full profile only. The local kind cluster runs the core profile, so it has no metrics, logs, traces, dashboards or alerts. The stack is checked on the cloud cluster planned in #11. See [Argo CD](argocd.md#profiles) and [ADR 0007](adr/0007-cluster-profiles.md).
+The stack runs in the full profile only. The local kind cluster runs the core profile, so it has no metrics, logs, traces, dashboards or alerts. The stack is checked on the cloud cluster set up in #11. See [Argo CD](argocd.md#profiles) and [ADR 0007](adr/0007-cluster-profiles.md).
 
 ## Components
 
@@ -141,4 +141,4 @@ Every container in the stack sets a memory request and a memory limit, except th
 | Grafana | 128Mi | 384Mi |
 | Grafana dashboard sidecar | 64Mi | 128Mi |
 
-This is on top of the core profile. The local kind cluster does not have the memory for both, so it runs core only, see [ADR 0007](adr/0007-cluster-profiles.md). A cluster for the full profile needs room for the core profile plus these limits.
+This is on top of the core profile. The local kind cluster runs core only, see [ADR 0007](adr/0007-cluster-profiles.md). A cluster for the full profile needs room for the core profile plus these limits.
