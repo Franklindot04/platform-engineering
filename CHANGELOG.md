@@ -2,10 +2,15 @@
 
 The release tags on GitHub carry the details of each release.
 
-## Unreleased
+## v1.0.0
 
 ### Added
 
+- Docs site built with Zensical and published to GitHub Pages (#34)
+- Walkthrough from an empty laptop to a running, signed and monitored service
+- Runbooks for a cluster that does not start, Argo CD sync failures, policy denials and finding a trace
+- Architecture page with diagrams of the local cluster, the cloud additions and the path of a change
+- This changelog
 - Landing page at the root of the Pages site, with light and dark themes and self-hosted fonts (#36)
 - Redirects from the old docs paths to their new place under `/docs/` (#36)
 - An Expand control on each docs diagram that opens it on its own, fitted to the window, with zoom from 25% to 400% and drag to pan (#36)
@@ -17,16 +22,8 @@ The release tags on GitHub carry the details of each release.
 - The landing page content is up to 1320px wide, with a larger hub diagram and paragraphs kept at their old width (#36)
 - On wide screens the docs sidebar sits against the left edge and runs the full height of the window (#36)
 - The docs workflow builds the landing page and the docs into one site with `scripts/build-site.sh`, and checks its links (#36)
-
-## v1.0.0
-
-### Added
-
-- Docs site built with Zensical and published to GitHub Pages (#34)
-- Walkthrough from an empty laptop to a running, signed and monitored service
-- Runbooks for a cluster that does not start, Argo CD sync failures, policy denials and finding a trace
-- Architecture page with diagrams of the local cluster, the cloud additions and the path of a change
-- This changelog
+- On tablets and phones the landing page header stays on one row with Docs and GitHub in the menu, the footer links sit in an even grid, and terminal lines no longer wrap (#40)
+- The wordmark shows the site icon beside the name, in the landing page, the 404 page and the docs header (#40)
 
 ## v0.5.0
 
