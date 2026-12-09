@@ -1,0 +1,76 @@
+# Docs site, built with Zensical. See docs/docs-site.md.
+
+[project]
+site_name = "platform-engineering"
+site_description = "Guides and decision records for the platform."
+site_url = "https://franklindot04.github.io/platform-engineering/"
+repo_url = "https://github.com/Franklindot04/platform-engineering"
+repo_name = "Franklindot04/platform-engineering"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+
+# The pinned package list sits next to the pages but is not part of the site.
+exclude_docs = """
+/requirements.txt
+"""
+
+# The ADR template is linked from the ADR list but is not a page to read.
+not_in_nav = """
+/adr/template.md
+"""
+
+nav = [
+  { "Home" = "index.md" },
+  { "Guides" = [
+    { "Local setup" = "local-setup.md" },
+    { "Argo CD" = "argocd.md" },
+    { "Add-ons" = "addons.md" },
+    { "Cluster policies" = "policies.md" },
+    { "Image supply chain" = "supply-chain.md" },
+    { "Service templates" = "templates.md" },
+    { "Observability" = "observability.md" },
+    { "Cloud environment" = "cloud.md" },
+    { "Developer portal" = "portal.md" },
+    { "Docs site" = "docs-site.md" },
+  ] },
+  { "Decision records" = [
+    "adr/README.md",
+    "adr/0001-local-cluster-first.md",
+    "adr/0002-argo-cd-over-flux.md",
+    "adr/0003-traefik-with-gateway-api.md",
+    "adr/0004-grype-on-syft-sbom.md",
+    "adr/0005-kyverno-for-admission-policy.md",
+    "adr/0006-prometheus-without-the-operator.md",
+    "adr/0007-cluster-profiles.md",
+    "adr/0008-gke-zonal-cluster-with-spot-nodes.md",
+    "adr/0009-portal-outside-the-cluster.md",
+    "adr/0010-zensical-for-the-docs-site.md",
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.plugins.search]
+enabled = true

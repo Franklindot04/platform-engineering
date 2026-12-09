@@ -2,6 +2,8 @@
 
 A platform that will give teams service templates, self-service infrastructure, GitOps deployment, cluster policies, signed images and observability. It will be built on a local kind cluster first, with a cloud cluster added later. The stages below show what exists today and what is planned.
 
+The guides and decision records are published at <https://franklindot04.github.io/platform-engineering/>.
+
 ## Stages
 
 | Stage | Issue | Status |
@@ -41,7 +43,7 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md). For the cloud environment on Google Cloud, see [docs/cloud.md](docs/cloud.md). For the developer portal, its catalog and the service template, see [docs/portal.md](docs/portal.md). The local cluster runs the core profile, without the observability stack. See [docs/argocd.md](docs/argocd.md#profiles).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md). For the cloud environment on Google Cloud, see [docs/cloud.md](docs/cloud.md). For the developer portal, its catalog and the service template, see [docs/portal.md](docs/portal.md). For how the docs site is built and published, see [docs/docs-site.md](docs/docs-site.md). The local cluster runs the core profile, without the observability stack. See [docs/argocd.md](docs/argocd.md#profiles).
 
 ## Repo layout
 
