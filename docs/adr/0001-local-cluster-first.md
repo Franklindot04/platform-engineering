@@ -16,4 +16,4 @@ Build and check stages 3 to 10 on a local kind cluster. Add a cloud cluster with
 
 - Anyone can run the repo without a cloud account.
 - No cloud-only features until stage 11.
-- Local resources, mainly memory, limit how many components run at once.
+- A single local node limits how many components run at once.

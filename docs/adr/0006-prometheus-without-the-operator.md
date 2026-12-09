@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-The platform needs metrics, alerts, logs, traces and dashboards for the services made from the Go service template. The cluster is a single kind node. Docker Desktop has at least 6 GB of memory for the whole cluster, and Argo CD, Kyverno, Traefik and cert-manager already run on it.
+The platform needs metrics, alerts, logs, traces and dashboards for the services made from the Go service template. The cluster is a single kind node. Argo CD, Kyverno, Traefik and cert-manager already run on it.
 
 The common choice is kube-prometheus-stack, which installs the Prometheus Operator. The operator adds about ten CRDs, such as ServiceMonitor, PodMonitor, PrometheusRule and Alertmanager. Every CRD adds to the memory the API server and Argo CD use, because both keep the schema and watch the resources. Kyverno already adds large CRDs to this cluster.
 

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-The full profile from [ADR 0007](0007-cluster-profiles.md) needs more memory than the local single-node kind cluster has. The observability stack is checked on a cloud cluster instead, as planned in [local cluster first](0001-local-cluster-first.md).
+The full profile from [ADR 0007](0007-cluster-profiles.md) is meant for a cluster sized for the observability stack. The observability stack is checked on a cloud cluster instead, as planned in [local cluster first](0001-local-cluster-first.md).
 
 The cloud cluster is used in short sessions. Every cluster is destroyed after the session, so cost depends on how long a cluster runs and on fees that are charged per cluster.
 

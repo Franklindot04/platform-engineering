@@ -34,7 +34,7 @@ The script takes `--profile core` or `--profile full`. The decision is in [ADR 0
 | Profile | Root applications | Applications | Where |
 | --- | --- | --- | --- |
 | core | `root` | [gitops/apps](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps): add-ons, policies, namespaces and services | The local kind cluster |
-| full | `root` and `root-full` | core plus [gitops/apps-full](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps-full): the [observability stack](observability.md) | A cluster with more memory, such as the GKE session cluster, see [cloud environment](cloud.md#sessions) |
+| full | `root` and `root-full` | core plus [gitops/apps-full](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps-full): the [observability stack](observability.md) | A cluster sized for the stack, such as the GKE session cluster, see [cloud environment](cloud.md#sessions) |
 
 To bootstrap the full profile:
 
@@ -124,5 +124,5 @@ The health check is part of the Argo CD installation. On a cluster that was boot
 
 ## What is turned off
 
-- Dex and notifications are turned off to save memory.
+- Dex and notifications are turned off, because nothing in this platform uses them.
 - Argo CD does not manage its own installation yet (planned). The bootstrap script installs and upgrades it.

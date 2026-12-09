@@ -141,4 +141,4 @@ Every container in the stack sets a memory request and a memory limit, except th
 | Grafana | 128Mi | 384Mi |
 | Grafana dashboard sidecar | 64Mi | 128Mi |
 
-This is on top of the core profile. The local kind cluster does not have the memory for both, so it runs core only, see [ADR 0007](adr/0007-cluster-profiles.md). A cluster for the full profile needs room for the core profile plus these limits.
+This is on top of the core profile. The local kind cluster runs core only, see [ADR 0007](adr/0007-cluster-profiles.md). A cluster for the full profile needs room for the core profile plus these limits.

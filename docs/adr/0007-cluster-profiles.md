@@ -6,9 +6,9 @@ Accepted
 
 ## Context
 
-Stage 9 adds an observability stack: Prometheus with Alertmanager and kube-state-metrics, Loki, Tempo, the OpenTelemetry Collector and Grafana. Its containers request 960Mi and are limited to 2496Mi, see [observability](../observability.md#memory). Together with Argo CD, Kyverno, Traefik, cert-manager and the services, this is more memory than the local single-node kind cluster from [local cluster first](0001-local-cluster-first.md) has.
+Stage 9 adds an observability stack: Prometheus with Alertmanager and kube-state-metrics, Loki, Tempo, the OpenTelemetry Collector and Grafana. Its containers request 960Mi and are limited to 2496Mi, see [observability](../observability.md#memory). Together with Argo CD, Kyverno, Traefik, cert-manager and the services, it is more than a single-node kind cluster should carry: start-up gets slow and there is no headroom left for load. The local cluster from [local cluster first](0001-local-cluster-first.md) is for fast feedback on the platform parts that change most.
 
-The stack is still needed on a cluster with more memory, such as the cloud cluster planned in #11. Services need the collector address only where the collector runs.
+The stack is still needed on a cluster sized for it, such as the cloud cluster set up in #11. Services need the collector address only where the collector runs.
 
 ## Decision
 
@@ -31,7 +31,7 @@ Options compared:
 
 - Two copies of `gitops/apps`, one per profile: every core change would have to be made twice.
 - A kustomize overlay per profile under one root: the profile would be a path in `root`, and the hello Application would still need a different value per profile for the collector address.
-- Lower memory limits so the whole stack fits locally: the limits would leave no room for load and would differ from the cloud cluster.
+- Lower memory limits so the whole stack runs on the single-node cluster: the limits would leave no room for load and would differ from the cloud cluster.
 
 ## Consequences
 
