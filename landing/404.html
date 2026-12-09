@@ -38,7 +38,7 @@
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="brand" href="./">platform<span class="ink">/</span>engineering</a>
+    <a class="brand" href="./" aria-label="platform-engineering, home"><img class="brand__icon" src="assets/img/favicon.svg" alt="" width="28" height="28"><span class="brand__name">platform<span class="ink">/</span>engineering</span></a>
     <div class="header-actions">
       <a class="header-link" href="docs/">Docs</a>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
@@ -46,9 +46,20 @@
         <svg class="only-light" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
       </button>
       <a class="btn header-github" href="https://github.com/Franklindot04/platform-engineering">GitHub</a>
+      <button type="button" class="menu-button" data-menu-toggle aria-expanded="false" aria-controls="side">Menu</button>
     </div>
   </div>
 </header>
+
+<!-- The menu panel: below 960 px it holds the header's Docs and GitHub links. -->
+<aside id="side" class="side side--menu-only" aria-label="Site navigation">
+  <nav class="side-group side-group--site" aria-label="Site" data-menu-site>
+    <div class="side-group__links">
+      <a class="side-link" href="docs/"><span class="side-link__mark">·</span><span class="side-link__label">Docs</span></a>
+      <a class="side-link" href="https://github.com/Franklindot04/platform-engineering" rel="external"><span class="side-link__mark">·</span><span class="side-link__label">GitHub<span class="visually-hidden"> (external site)</span></span><svg class="side-link__ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></a>
+    </div>
+  </nav>
+</aside>
 
 <main>
 <div class="container">
@@ -67,7 +78,7 @@
 <footer class="site-footer">
   <div class="site-footer__inner">
     <div class="site-footer__about">
-      <span class="brand">platform<span class="ink">/</span>engineering</span>
+      <span class="brand"><img class="brand__icon" src="assets/img/favicon.svg" alt="" width="20" height="20"><span class="brand__name">platform<span class="ink">/</span>engineering</span></span>
       <span>Released under the <a href="https://github.com/Franklindot04/platform-engineering/blob/main/LICENSE">MIT License</a>.</span>
       <span>Project logos are trademarks of their respective owners.</span>
     </div>

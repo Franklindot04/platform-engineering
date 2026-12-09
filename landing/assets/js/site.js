@@ -72,6 +72,14 @@
     });
   }
 
+  // Esc closes the menu and puts focus back on the Menu button.
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" && event.key !== "Esc") return;
+    if (!menuButton || menuButton.getAttribute("aria-expanded") !== "true") return;
+    setMenu(false);
+    menuButton.focus();
+  });
+
   // Crossing the 960 px line closes the menu.
   if (narrowQuery) {
     var onWidthChange = function () {
@@ -81,12 +89,17 @@
     else if (narrowQuery.addListener) narrowQuery.addListener(onWidthChange);
   }
 
-  // Sidebar: the picked link becomes the current one, and the menu closes.
+  // Sidebar: a click on a link closes the menu. A link to a part of this page also
+  // becomes the current one; the Docs and GitHub entries at the top leave the page.
 
   if (side) {
     side.addEventListener("click", function (event) {
       var link = event.target.closest(".side-link");
       if (!link) return;
+      if (link.closest("[data-menu-site]")) {
+        setMenu(false);
+        return;
+      }
       var links = side.querySelectorAll(".side-link");
       for (var i = 0; i < links.length; i++) {
         links[i].setAttribute("aria-current", links[i] === link ? "page" : "false");
