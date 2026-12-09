@@ -1,6 +1,6 @@
 # Cluster policies
 
-Kyverno checks pods when they are created or updated. The policies are in [policies](../policies). The [policies application](../gitops/apps/policies.yaml) applies the YAML files directly in that folder and in [policies/exceptions](../policies/exceptions). [policies/tests](../policies/tests) is not applied. The reasons for Kyverno are in [decision record 0005](adr/0005-kyverno-for-admission-policy.md).
+Kyverno checks pods when they are created or updated. The policies are in [policies](https://github.com/Franklindot04/platform-engineering/tree/main/policies). The [policies application](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/policies.yaml) applies the YAML files directly in that folder and in [policies/exceptions](https://github.com/Franklindot04/platform-engineering/tree/main/policies/exceptions). [policies/tests](https://github.com/Franklindot04/platform-engineering/tree/main/policies/tests) is not applied. The reasons for Kyverno are in [decision record 0005](adr/0005-kyverno-for-admission-policy.md).
 
 ## Scope
 
@@ -12,11 +12,11 @@ The rules deny requests that break them. For Deployments, StatefulSets, DaemonSe
 
 | Policy | Kind | What it checks |
 | --- | --- | --- |
-| [require-labels](../policies/require-labels.yaml) | ValidatingPolicy | The pod has the labels `app.kubernetes.io/name` and `app.kubernetes.io/part-of` |
-| [require-resources](../policies/require-resources.yaml) | ValidatingPolicy | Every container and init container sets `requests.cpu`, `requests.memory` and `limits.memory` |
-| [disallow-latest-tag](../policies/disallow-latest-tag.yaml) | ValidatingPolicy | Every image has a tag or a digest, and the tag is not `latest` |
-| [restrict-image-registries](../policies/restrict-image-registries.yaml) | ValidatingPolicy | Every image starts with `ghcr.io/franklindot04/platform-engineering/` |
-| [verify-image-signatures](../policies/verify-image-signatures.yaml) | ImageValidatingPolicy | Images from `ghcr.io/franklindot04/platform-engineering/` are signed keyless by the images workflow on `main` |
+| [require-labels](https://github.com/Franklindot04/platform-engineering/blob/main/policies/require-labels.yaml) | ValidatingPolicy | The pod has the labels `app.kubernetes.io/name` and `app.kubernetes.io/part-of` |
+| [require-resources](https://github.com/Franklindot04/platform-engineering/blob/main/policies/require-resources.yaml) | ValidatingPolicy | Every container and init container sets `requests.cpu`, `requests.memory` and `limits.memory` |
+| [disallow-latest-tag](https://github.com/Franklindot04/platform-engineering/blob/main/policies/disallow-latest-tag.yaml) | ValidatingPolicy | Every image has a tag or a digest, and the tag is not `latest` |
+| [restrict-image-registries](https://github.com/Franklindot04/platform-engineering/blob/main/policies/restrict-image-registries.yaml) | ValidatingPolicy | Every image starts with `ghcr.io/franklindot04/platform-engineering/` |
+| [verify-image-signatures](https://github.com/Franklindot04/platform-engineering/blob/main/policies/verify-image-signatures.yaml) | ImageValidatingPolicy | Images from `ghcr.io/franklindot04/platform-engineering/` are signed keyless by the images workflow on `main` |
 
 The signature rule accepts this identity and issuer:
 
@@ -27,15 +27,15 @@ These are the values from [image supply chain](supply-chain.md#verify-an-image).
 
 Kyverno runs with one admission controller replica. The background, cleanup and reports controllers are off. The policies are checked at admission only, none of them generate or change existing resources, and there are no policy reports.
 
-While the Kyverno admission controller is not ready, Pods in platform-labelled namespaces are refused, because the signature check fails closed. See [gitops/apps/kyverno.yaml](../gitops/apps/kyverno.yaml).
+While the Kyverno admission controller is not ready, Pods in platform-labelled namespaces are refused, because the signature check fails closed. See [gitops/apps/kyverno.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/kyverno.yaml).
 
 ## Tests in CI
 
-The [policies workflow](../.github/workflows/policies.yml) runs on pull requests and pushes to `main` that change `policies`, `templates`, `services` or the workflow. It:
+The [policies workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/policies.yml) runs on pull requests and pushes to `main` that change `policies`, `templates`, `services` or the workflow. It:
 
 1. Downloads the Kyverno CLI v1.20.0 and its `checksums.txt` from the Kyverno release, and checks the SHA-256 of the archive before it extracts it.
-2. Runs `kyverno test policies/tests`. The test Pods in [policies/tests/resources.yaml](../policies/tests/resources.yaml) pass and fail the label, resources, latest tag and registry rules.
-3. Renders `services/hello/chart` with the image values from [gitops/apps/hello.yaml](../gitops/apps/hello.yaml), and runs `kyverno apply` with the same four policies against it.
+2. Runs `kyverno test policies/tests`. The test Pods in [policies/tests/resources.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/policies/tests/resources.yaml) pass and fail the label, resources, latest tag and registry rules.
+3. Renders `services/hello/chart` with the image values from [gitops/apps/hello.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/hello.yaml), and runs `kyverno apply` with the same four policies against it.
 
 To run the tests locally with the Kyverno CLI installed:
 

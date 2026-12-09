@@ -17,7 +17,7 @@ The template already marks its pods with `prometheus.io/scrape`, `prometheus.io/
 Use the plain `prometheus` chart from prometheus-community, not the operator.
 
 - Prometheus finds targets through the chart's `kubernetes-pods` scrape job, which reads the `prometheus.io` pod annotations.
-- Alert rules are a file in the chart values, `serverFiles` `alerting_rules.yml`, in [gitops/apps-full/prometheus.yaml](../../gitops/apps-full/prometheus.yaml).
+- Alert rules are a file in the chart values, `serverFiles` `alerting_rules.yml`, in [gitops/apps-full/prometheus.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/prometheus.yaml).
 - Grafana, Loki and Tempo come from the Grafana community charts. The OpenTelemetry Collector comes from the OpenTelemetry chart.
 
 Options compared:
@@ -30,6 +30,6 @@ Options compared:
 
 - No ServiceMonitor, PodMonitor or PrometheusRule resources. A service opts in with pod annotations. Charts that ship only ServiceMonitors are not scraped unless a scrape job is added to the values.
 - All alert rules are in one file in the prometheus application. A change to them is a change to that file.
-- Rules are checked and unit tested with `promtool` in CI, see the [observability workflow](../../.github/workflows/observability.yml).
+- Rules are checked and unit tested with `promtool` in CI, see the [observability workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/observability.yml).
 - The stack has no cluster dashboards or default cluster alerts. Only the service alerts in this repo exist.
 - Moving to the operator later means converting the annotations to PodMonitors and the rules file to PrometheusRule resources.

@@ -14,8 +14,8 @@ The stack is still needed on a cluster with more memory, such as the cloud clust
 
 Split the applications into two profiles and pick one at bootstrap:
 
-- **core**: the applications in [gitops/apps](../../gitops/apps), synced by `root`. Add-ons, policies, namespaces and services. This runs on the local cluster.
-- **full**: core plus the observability stack in [gitops/apps-full](../../gitops/apps-full), synced by a second root application, `root-full`, from [gitops/root-full-app.yaml](../../gitops/root-full-app.yaml).
+- **core**: the applications in [gitops/apps](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps), synced by `root`. Add-ons, policies, namespaces and services. This runs on the local cluster.
+- **full**: core plus the observability stack in [gitops/apps-full](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps-full), synced by a second root application, `root-full`, from [gitops/root-full-app.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/root-full-app.yaml).
 
 `scripts/argocd-bootstrap.sh --profile core|full` applies `root`, and for full also `root-full`. The default is core.
 

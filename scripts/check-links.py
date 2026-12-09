@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "node_modules"}
+SKIP_DIRS = {".git", ".venv-docs", "node_modules", "site"}
 LINK = re.compile(r"\]\((?:<([^>]+)>|([^)\s]+))[^)]*\)")
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 
