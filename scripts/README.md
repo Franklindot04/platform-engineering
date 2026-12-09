@@ -1,6 +1,7 @@
 # scripts
 
-- [check-links.py](check-links.py): checks that every relative link in the Markdown files points to an existing path. It runs as part of the checks in pre-commit.
+- [check-links.py](check-links.py): checks that every relative link in the Markdown files points to an existing path. It runs as part of the checks in pre-commit. With `--site _site` it checks the assembled Pages site instead: every local link, image, script, stylesheet, font and redirect target in the landing page, the docs and the redirect pages.
+- [build-site.sh](build-site.sh): runs the strict docs build, then assembles `_site` with the landing page from `landing` at the root and the docs under `docs/`, and writes a redirect page at each old docs path. It never overwrites a file the landing page provides, prints how many pages and redirects it wrote, and exits non-zero on any failure. Needs zensical, from `.venv-docs` or on PATH. See [docs site](../docs/docs-site.md).
 - [cluster-up.sh](cluster-up.sh): creates the local kind cluster and prints its nodes. If the cluster exists, it prints that and exits.
 - [cluster-down.sh](cluster-down.sh): deletes the local kind cluster. If there is no cluster, it prints that and exits.
 - [argocd-bootstrap.sh](argocd-bootstrap.sh): installs Argo CD and applies the root applications. Takes `--context NAME`, default `kind-platform`, `--profile core|full`, default `core`, and an optional branch, default `main`. A `kind-` context also gets `root-kind`. With `full` it also applies `root-full`, waits for the ConfigMap `telemetry` in `apps` and restarts the deployments there. See [Argo CD](../docs/argocd.md#profiles).
