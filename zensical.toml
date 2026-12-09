@@ -73,6 +73,8 @@ nav = [
 language = "en"
 # The fonts are self-hosted in docs/stylesheets/fonts, so the theme loads none.
 font = false
+# The tab icon, the same one the landing page uses.
+favicon = "assets/favicon.svg"
 features = [
   "content.code.copy",
   "navigation.footer",

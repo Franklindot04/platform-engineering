@@ -6,7 +6,7 @@ The pages in `docs` are published at <https://franklindot04.github.io/platform-e
 
 The Pages site has three parts:
 
-- The landing page at the root. Its source is the [landing](https://github.com/Franklindot04/platform-engineering/tree/main/landing) folder: plain HTML, CSS and JavaScript, with its images and fonts.
+- The landing page at the root. Its source is the [landing](https://github.com/Franklindot04/platform-engineering/tree/main/landing) folder: plain HTML, CSS and JavaScript, with its images and fonts, the tab icons (`favicon.ico` at the root and the SVG, PNG and Apple touch icons in `assets/img`) and `site.webmanifest`.
 - The docs under `docs/`, built from the Markdown in `docs`.
 - A redirect page at each path the docs had before they moved under `docs/`, such as `/walkthrough/`. It sends the reader to the same page under `docs/` and keeps any `#heading` in the link.
 
