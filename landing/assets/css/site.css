@@ -176,6 +176,12 @@ button:focus-visible {
   border-radius: 6px;
 }
 
+/* The terminal's code area takes focus so its lines can be scrolled by keyboard. */
+.terminal pre:focus-visible {
+  outline: 2px solid #14B8A6;
+  outline-offset: -2px;
+}
+
 img {
   display: block;
 }
@@ -255,10 +261,29 @@ img {
   gap: 12px;
 }
 
+/* The wordmark: the site icon, then the name in Inter semibold. Inter stays clear and
+   compact at this weight, where the monospace face turns wide and heavy. */
 .brand {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 15px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.brand__icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+}
+
+.brand__name {
+  white-space: nowrap;
 }
 
 .header-actions {
@@ -412,6 +437,19 @@ img {
 
 .side-link__label {
   flex: 1 1 auto;
+}
+
+/* Marks a menu entry that leaves the site. */
+.side-link__ext {
+  flex: 0 0 auto;
+  color: var(--side-title);
+}
+
+/* The Docs and GitHub entries at the top of the menu, and the 404 page's menu panel,
+   are only for screens below 960 px, where the header has no room for those links. */
+.side-group--site,
+.side--menu-only {
+  display: none;
 }
 
 .side-link[aria-current="page"],
@@ -961,7 +999,9 @@ main {
 
 .terminal {
   flex: 1 1 440px;
-  min-width: 0;
+  /* Wide enough for the longest command, so the lines only scroll sideways on a
+     screen too narrow to show them; there the terminal takes the full width. */
+  min-width: min(100%, 620px);
   background: var(--code);
   border-radius: 12px;
   overflow: hidden;
@@ -990,6 +1030,10 @@ main {
 
 .terminal__title {
   flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
@@ -1016,8 +1060,10 @@ main {
   font-size: 13px;
   line-height: 1.9;
   color: #D5DAE0;
-  white-space: pre-wrap;
-  word-break: break-word;
+  /* Each command stays on one line; on a narrow screen the lines scroll sideways
+     inside the terminal, never the page. */
+  white-space: pre;
+  overflow-x: auto;
 }
 
 .prompt {
@@ -1054,9 +1100,14 @@ main {
 }
 
 .site-footer__about .brand {
-  font-size: inherit;
-  font-weight: 400;
-  color: var(--text);
+  gap: 8px;
+  min-height: 0;
+  font-size: 15px;
+}
+
+.site-footer__about .brand__icon {
+  width: 20px;
+  height: 20px;
 }
 
 .site-footer__about a {
@@ -1113,11 +1164,33 @@ main {
 }
 
 /* Narrow: below 960 px the sidebar hides behind the Menu button and the path
-   diagram turns vertical. */
+   diagram turns vertical. The header keeps one row: the wordmark on the left, the
+   theme toggle and the Menu button on the right. Docs and GitHub move into the menu.
+   The footer stacks, with its links in an even grid. */
 @media (max-width: 959.98px) {
+  .site-header__inner,
+  .header-actions {
+    flex-wrap: nowrap;
+  }
+
+  .site-header__inner .brand {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+  }
+
+  .header-link,
+  .header-github {
+    display: none;
+  }
+
   .menu-button {
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
   }
 
   .side {
@@ -1127,6 +1200,37 @@ main {
 
   .side.is-open {
     display: flex;
+  }
+
+  /* On the 404 page the panel sits in a column, so it takes only its own height. */
+  .page-short .side {
+    flex: 0 0 auto;
+  }
+
+  .side-group--site {
+    display: block;
+  }
+
+  .side-link {
+    min-height: 44px;
+  }
+
+  .site-footer__inner {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .site-footer__about,
+  .site-footer__links {
+    flex: 0 0 auto;
+  }
+
+  .site-footer__links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 24px;
+    justify-content: start;
   }
 
   .stats__grid {
@@ -1142,9 +1246,24 @@ main {
   }
 }
 
-/* Small: below 600 px the stats grid has two columns and the last item spans both. */
+/* Small: below 600 px the header wordmark is a little smaller, the stats grid has two
+   columns and the last item spans both, and the footer links have two columns. */
 @media (max-width: 599.98px) {
+  .site-header__inner .brand {
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .site-header__inner .brand__icon {
+    width: 24px;
+    height: 24px;
+  }
+
   .stats__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer__links {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

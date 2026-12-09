@@ -132,9 +132,19 @@ body {
   box-shadow: none;
 }
 
+/* The site name matches the landing page wordmark: Inter semibold, about 18 px. */
 .md-header__topic:first-child {
-  font-family: "JetBrains Mono", monospace;
-  font-weight: 500;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The logo is the site icon, at the same 28 px as on the landing page. */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  width: auto;
+  height: 1.4rem;
 }
 
 /* Dark sidebar on wide screens, and the drawer on narrow ones */
