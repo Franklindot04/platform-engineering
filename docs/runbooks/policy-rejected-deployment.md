@@ -6,7 +6,9 @@ The commands use the local context `kind-platform`. On the cloud cluster, use `g
 
 ## Symptoms
 
-- `kubectl apply`, `helm install` or `kubectl run` fails with `admission webhook ... denied the request`, followed by the name of a policy and its message.
+- `kubectl apply`, `helm install` or `kubectl run` fails with `admission webhook "<name>" denied the request`, followed by the policy names and their messages. The webhook name says which kind of policy denied it:
+  - `vpol.validate.kyverno.svc-fail`: one or more of the four ValidatingPolicies. One denial lists every policy the pod breaks, each with its message.
+  - `ivpol.mutate.kyverno.svc-fail-finegrained-verify-image-signatures`: the ImageValidatingPolicy `verify-image-signatures`, when it cannot resolve the image to a digest. The message starts with `Policy verify-image-signatures error: failed to update digest`.
 - An Argo CD application shows a failed sync, and its sync message has the same denial.
 - A Deployment exists, but has no new pods, and its ReplicaSet has `FailedCreate` events.
 
@@ -18,26 +20,27 @@ For Deployments, StatefulSets, DaemonSets, Jobs and CronJobs, Kyverno also check
 
 ## Likely causes
 
-1. The image is not signed by the images workflow on `main`. This is the usual case for an image built locally with `scripts/load-image.sh`, an image from a pull request run, which is never pushed, or an image from a fork.
-2. The image is not from the platform registry, for example `demo:dev` from `scripts/load-image.sh` or an image from Docker Hub.
-3. The image has no tag, or the tag is `latest`.
-4. A container has no `requests.cpu`, `requests.memory` or `limits.memory`.
-5. The pod template lacks `app.kubernetes.io/name` or `app.kubernetes.io/part-of`.
-6. The Kyverno admission controller is not ready. `verify-image-signatures` fails closed, so every Pod in `apps` is refused until it is back.
+1. The image is not from the platform registry, for example `demo:dev` from `scripts/load-image.sh` or an image from Docker Hub. A pod started with `kubectl run` also breaks `require-resources` and `require-labels`, so all three show up in one denial.
+2. The image is in the platform registry, but `verify-image-signatures` cannot resolve it to a digest: the tag was never pushed, such as an image from a pull request run, or the package is still private. The policy fails closed and denies the image before it checks a signature. The message ends with the registry error, for example `MANIFEST_UNKNOWN: manifest unknown`.
+3. The image exists in the platform registry but has no signature from the images workflow on `main`, for example an image pushed by hand or from a fork.
+4. The image has no tag, or the tag is `latest`.
+5. A container has no `requests.cpu`, `requests.memory` or `limits.memory`.
+6. The pod template lacks `app.kubernetes.io/name` or `app.kubernetes.io/part-of`.
+7. The Kyverno admission controller is not ready. `verify-image-signatures` fails closed, so every Pod in `apps` is refused until it is back.
 
 ## Read the denial
 
-The message names the policy and, for the four ValidatingPolicies, the containers that break it. Match the policy name to the table:
+The message names each policy that denied the pod and, for the four ValidatingPolicies, the containers that break it. Match the policy name to the table:
 
 | Policy | Denies when | Fix |
 | --- | --- | --- |
-| `verify-image-signatures` | An image from `ghcr.io/franklindot04/platform-engineering/` has no keyless signature from `https://github.com/Franklindot04/platform-engineering/.github/workflows/images.yml@refs/heads/main`, issuer `https://token.actions.githubusercontent.com` | Use the image the images workflow published on `main`, by digest, from the job summary. Set `image.repository` and `image.digest` in the Application, as `gitops/apps/hello.yaml` does |
-| `restrict-image-registries` | An image does not start with `ghcr.io/franklindot04/platform-engineering/` | Publish the image through the images workflow. Run local images in a namespace without the platform label, such as `dev` |
+| `verify-image-signatures` | An image from `ghcr.io/franklindot04/platform-engineering/` cannot be resolved to a digest, or has no keyless signature from `https://github.com/Franklindot04/platform-engineering/.github/workflows/images.yml@refs/heads/main`, issuer `https://token.actions.githubusercontent.com` | Use the image the images workflow published on `main`, by digest, from the job summary, and make the package public, see [package visibility](../supply-chain.md#package-visibility). Set `image.repository` and `image.digest` in the Application, as `gitops/apps/hello.yaml` does. At the signature check the message is `Image signature check failed. Use an image published by the images workflow on main, by digest. See docs/supply-chain.md.` |
+| `restrict-image-registries` | An image does not start with `ghcr.io/franklindot04/platform-engineering/`. The message says to use an image from there, published by the images workflow, and names the containers that are not allowed | Publish the image through the images workflow. Run local images in a namespace without the platform label, such as `dev` |
 | `disallow-latest-tag` | An image has no tag and no digest, or the tag is `latest` | Set `image.digest`. A version tag passes this rule, but deploy by digest, because the signature belongs to the digest and a tag can move |
-| `require-resources` | A container or init container lacks `requests.cpu`, `requests.memory` or `limits.memory` | Set all three. The chart defaults in `services/<name>/chart/values.yaml` pass |
-| `require-labels` | The pod lacks `app.kubernetes.io/name` or `app.kubernetes.io/part-of` | Add both to the pod template. The service chart sets them |
+| `require-resources` | A container or init container lacks `requests.cpu`, `requests.memory` or `limits.memory`. The message asks to set `resources.requests.cpu`, `resources.requests.memory` and `resources.limits.memory` and names the containers | Set all three. The chart defaults in `services/<name>/chart/values.yaml` pass |
+| `require-labels` | The pod lacks `app.kubernetes.io/name` or `app.kubernetes.io/part-of`. The message asks to add the missing labels to the pod template | Add both to the pod template. The service chart sets them |
 
-A tag without a digest is not denied by itself. In this repo it fails when the chart is used without `image.digest`, because the image is then `<repository>:<tag>` with the chart default tag `dev`. With the chart default repository, `restrict-image-registries` denies it. With the platform repository, the images workflow publishes no `dev` tag, so `verify-image-signatures` finds no signature and denies it.
+A tag without a digest is not denied by itself. In this repo it fails when the chart is used without `image.digest`, because the image is then `<repository>:<tag>` with the chart default tag `dev`. With the chart default repository, `restrict-image-registries` denies it. With the platform repository, the images workflow publishes no `dev` tag, so `verify-image-signatures` cannot resolve the digest and denies it before any signature check.
 
 ## Checks
 

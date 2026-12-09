@@ -83,11 +83,7 @@ Argo CD syncs the children of `root` in waves, so the first sync takes a few min
 kubectl get applications -n argocd --context kind-platform
 ```
 
-Expect these applications, all `Synced` and `Healthy` once the last wave is done:
-
-- `root` and `root-kind`
-- `gateway-api-crds`, `cert-manager`, `traefik`, `kyverno`, `namespaces`, `policies`, `platform-config` and `hello`
-- `metrics-server`, from `root-kind`
+Expect 11 applications, all `Synced` and `Healthy` once the last wave is done: `cert-manager`, `gateway-api-crds`, `hello`, `kyverno`, `metrics-server`, `namespaces`, `platform-config`, `policies`, `root`, `root-kind` and `traefik`. `metrics-server` comes from `root-kind`, the others from `root`.
 
 To watch it in the UI, see [open the UI](argocd.md#open-the-ui). If an application stays `OutOfSync` or `Degraded`, see the runbook [Argo CD sync failure](runbooks/argocd-sync-failure.md).
 
@@ -107,7 +103,7 @@ Call `hello` over HTTPS:
 curl --cacert /tmp/platform-ca.crt --resolve hello.platform.test:443:127.0.0.1 https://hello.platform.test
 ```
 
-Expect a JSON object with the service name `hello` and its version.
+The request returns 200 with a JSON object that has the service name `hello` and its version.
 
 Call it over plain HTTP:
 
@@ -115,7 +111,14 @@ Call it over plain HTTP:
 curl -i --resolve hello.platform.test:80:127.0.0.1 http://hello.platform.test
 ```
 
-Expect `301 Moved Permanently` and a `Location` header with `https://hello.platform.test`. No service is served on plain HTTP.
+Expect these two lines in the output:
+
+```text
+HTTP/1.1 301 Moved Permanently
+Location: https://hello.platform.test/
+```
+
+No service is served on plain HTTP. Traefik loads new routes a few seconds after Argo CD reports them synced, so if the HTTP request prints nothing right after the applications turn `Healthy`, wait a few seconds and run it again.
 
 Details: [add-ons](addons.md#routing).
 
@@ -133,7 +136,7 @@ Test it:
 cd services/demo && go vet ./... && go test ./...
 ```
 
-`go test` ends with `ok` for the module. Go back to the repo root afterwards.
+`go test` prints `ok` for the package. Go back to the repo root afterwards.
 
 Details: [service templates](templates.md#create-a-service).
 
@@ -181,7 +184,14 @@ Details: [developer portal](portal.md#create-a-service-from-the-portal).
 scripts/load-image.sh demo
 ```
 
-Expect the Docker build, the kind load, and three notes: the image `demo:dev` is built locally and not signed, namespaces with the platform label reject it, and it should run in namespace `dev` or another namespace without that label.
+Expect the Docker build and the kind load, then three notes. No deployment exists yet, so the script ends with the last line below:
+
+```text
+note: demo:dev is built locally and is not signed.
+note: namespaces with the label app.kubernetes.io/part-of=platform-engineering reject it.
+note: use namespace dev or another namespace without that label.
+loaded demo:dev; no deployment demo in namespace dev, so nothing to restart
+```
 
 The script does not create the namespace or the deployment. To run the local image, install the chart into `dev`. The chart defaults already point at `demo:dev`:
 
@@ -191,6 +201,12 @@ kubectl create namespace dev --context kind-platform
 
 ```bash
 helm install demo services/demo/chart --namespace dev --kube-context kind-platform
+```
+
+Expect `STATUS: deployed`. Wait for the rollout:
+
+```bash
+kubectl rollout status deployment/demo -n dev --context kind-platform
 ```
 
 The Gateway does not accept routes from `dev`, so reach the service with a port-forward:
@@ -205,7 +221,7 @@ In a second terminal:
 curl http://127.0.0.1:8080/
 ```
 
-Expect a JSON object with the service name `demo` and version `dev` or the short commit. After a code change, run `scripts/load-image.sh demo` again. It rebuilds, loads and restarts the deployment in `dev`.
+The request returns 200 with a JSON object that has the service name `demo` and the short commit as its version. After a code change, run `scripts/load-image.sh demo` again. It rebuilds, loads and restarts the deployment in `dev`.
 
 Details: [service templates](templates.md#build-and-load-the-image).
 
@@ -221,21 +237,31 @@ kubectl get pods -n apps --context kind-platform
 
 Expect the `hello` pod with status `Running`.
 
-An image from the platform registry that the images workflow did not sign is denied:
+Try an image reference in the platform registry that the images workflow never published:
 
 ```bash
 kubectl run unsigned-check -n apps --context kind-platform --image=ghcr.io/franklindot04/platform-engineering/hello:unsigned --dry-run=server
 ```
 
-Expect an error from the admission webhook. `kubectl run` sets no `app.kubernetes.io` labels and no resources, so the message can name `require-labels` and `require-resources` next to, or instead of, `verify-image-signatures`.
+The tag `hello:unsigned` does not exist in the registry. Expect a denial from the admission webhook `ivpol.mutate.kyverno.svc-fail-finegrained-verify-image-signatures`, with `Policy verify-image-signatures error: failed to update digest: failed to resolve digest for image ghcr.io/franklindot04/platform-engineering/hello:unsigned` and `MANIFEST_UNKNOWN: manifest unknown` at the end. This shows that `verify-image-signatures` fails closed: it denies any image it cannot resolve to a digest and verify, before a signature is even checked.
 
-The local image is denied by the registry rule:
+An image that exists in the registry but has no signature from the images workflow on `main` is denied by the same policy, at the signature check. The message for that case, from `policies/verify-image-signatures.yaml`, is `Image signature check failed. Use an image published by the images workflow on main, by digest. See docs/supply-chain.md.`
+
+Try the local image in `apps`:
 
 ```bash
 kubectl run demo-local -n apps --context kind-platform --image=demo:dev --dry-run=server
 ```
 
-Expect a denial. The message names `demo:dev` under `restrict-image-registries`, and can name the label and resource rules too.
+Expect a denial from the admission webhook `vpol.validate.kyverno.svc-fail` that names three policies. `kubectl run` sets no `app.kubernetes.io` labels and no resources, so the pod breaks two rules besides the registry rule:
+
+| Policy | What it asks for | Fix |
+| --- | --- | --- |
+| `require-resources` | `resources.requests.cpu`, `resources.requests.memory` and `resources.limits.memory` on every container | Set all three. The service chart sets them |
+| `restrict-image-registries` | An image from `ghcr.io/franklindot04/platform-engineering/`, published by the images workflow | Publish the image through the images workflow, as in step 10. Run local images in `dev` |
+| `require-labels` | `app.kubernetes.io/name` and `app.kubernetes.io/part-of` on the pod template | Add both labels. The service chart sets them |
+
+The runbook [policy rejected a deployment](runbooks/policy-rejected-deployment.md) explains every policy and its fix.
 
 What is enforced where:
 
@@ -247,8 +273,6 @@ What is enforced where:
 | CI, images workflow | A Grype scan of the SBOM on every pull request. A critical finding fails the check |
 
 The signature rule needs the registry and the transparency log, so CI does not test it. It is checked live on the cluster, as above.
-
-If a deployment of yours is denied, see the runbook [policy rejected a deployment](runbooks/policy-rejected-deployment.md).
 
 Details: [cluster policies](policies.md), [image supply chain](supply-chain.md).
 
@@ -270,11 +294,13 @@ Check it:
 kubectl get application demo -n argocd --context kind-platform
 ```
 
+Until both pull requests are merged, this returns `NotFound`.
+
 ```bash
 curl --cacert /tmp/platform-ca.crt --resolve demo.platform.test:443:127.0.0.1 https://demo.platform.test
 ```
 
-Expect `Synced` and `Healthy`, then a JSON object with the service name `demo`.
+After the second merge, expect `Synced` and `Healthy`, then a JSON object with the service name `demo`.
 
 Details: [service templates](templates.md#deploy-through-gitops), [verify an image](supply-chain.md#verify-an-image).
 
@@ -298,6 +324,8 @@ Each workflow also runs when its own file changes. Run the first one locally bef
 ```bash
 pre-commit run --all-files
 ```
+
+Expect every hook to pass.
 
 The workflow files are in [.github/workflows](https://github.com/Franklindot04/platform-engineering/tree/main/.github/workflows). Details: [README checks](https://github.com/Franklindot04/platform-engineering/blob/main/README.md#checks).
 
