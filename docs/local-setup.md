@@ -1,6 +1,6 @@
 # Local setup
 
-The platform runs on a local kind cluster. The cluster config is [platform/kind-config.yaml](../platform/kind-config.yaml).
+The platform runs on a local kind cluster. The cluster config is [platform/kind-config.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/platform/kind-config.yaml).
 
 ## Tools
 

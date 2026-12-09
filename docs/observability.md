@@ -1,6 +1,6 @@
 # Observability
 
-Metrics, alerts, logs, traces and dashboards for services in namespace `apps`. Argo CD installs the stack into namespace `observability` from the applications in [gitops/apps-full](../gitops/apps-full). The decision to run Prometheus without the operator is in [ADR 0006](adr/0006-prometheus-without-the-operator.md).
+Metrics, alerts, logs, traces and dashboards for services in namespace `apps`. Argo CD installs the stack into namespace `observability` from the applications in [gitops/apps-full](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps-full). The decision to run Prometheus without the operator is in [ADR 0006](adr/0006-prometheus-without-the-operator.md).
 
 The stack runs in the full profile only. The local kind cluster runs the core profile, so it has no metrics, logs, traces, dashboards or alerts. The stack is checked on the cloud cluster planned in #11. See [Argo CD](argocd.md#profiles) and [ADR 0007](adr/0007-cluster-profiles.md).
 
@@ -8,19 +8,19 @@ The stack runs in the full profile only. The local kind cluster runs the core pr
 
 | Application | Chart | App version | Sync wave | What it does |
 | --- | --- | --- | --- | --- |
-| [prometheus](../gitops/apps-full/prometheus.yaml) | prometheus-community/prometheus 31.0.2 | Prometheus v3.16.0 | 0 | Scrapes metrics, keeps 1 day, evaluates the alert rules. Includes Alertmanager and kube-state-metrics |
-| [loki](../gitops/apps-full/loki.yaml) | grafana-community/loki 21.6.5 | Loki 3.7.11 | 0 | Stores logs for 24 hours, single binary, filesystem storage |
-| [tempo](../gitops/apps-full/tempo.yaml) | grafana-community/tempo 3.2.1 | Tempo 3.1.1 | 0 | Stores traces for 24 hours, single binary, local storage. Receives OTLP on 4317 (gRPC) and 4318 (HTTP). The chart's default Jaeger receivers are also on but unused |
-| [otel-collector](../gitops/apps-full/otel-collector.yaml) | open-telemetry/opentelemetry-collector 0.184.3 | collector 0.166.0, `otel/opentelemetry-collector-k8s` | 1 | Receives traces over OTLP and reads container logs, adds Kubernetes attributes, sends traces to Tempo and logs to Loki |
-| [grafana](../gitops/apps-full/grafana.yaml) | grafana-community/grafana 14.7.1 | Grafana 13.3.2 | 1 | Dashboards and Explore, with Prometheus, Loki and Tempo as data sources |
-| [observability-config](../gitops/apps-full/observability-config.yaml) | this repo, [observability](../observability) | none | 2 | Grafana dashboards as ConfigMaps, and the ConfigMap `telemetry` in namespace `apps` |
+| [prometheus](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/prometheus.yaml) | prometheus-community/prometheus 31.0.2 | Prometheus v3.16.0 | 0 | Scrapes metrics, keeps 1 day, evaluates the alert rules. Includes Alertmanager and kube-state-metrics |
+| [loki](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/loki.yaml) | grafana-community/loki 21.6.5 | Loki 3.7.11 | 0 | Stores logs for 24 hours, single binary, filesystem storage |
+| [tempo](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/tempo.yaml) | grafana-community/tempo 3.2.1 | Tempo 3.1.1 | 0 | Stores traces for 24 hours, single binary, local storage. Receives OTLP on 4317 (gRPC) and 4318 (HTTP). The chart's default Jaeger receivers are also on but unused |
+| [otel-collector](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/otel-collector.yaml) | open-telemetry/opentelemetry-collector 0.184.3 | collector 0.166.0, `otel/opentelemetry-collector-k8s` | 1 | Receives traces over OTLP and reads container logs, adds Kubernetes attributes, sends traces to Tempo and logs to Loki |
+| [grafana](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/grafana.yaml) | grafana-community/grafana 14.7.1 | Grafana 13.3.2 | 1 | Dashboards and Explore, with Prometheus, Loki and Tempo as data sources |
+| [observability-config](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/observability-config.yaml) | this repo, [observability](https://github.com/Franklindot04/platform-engineering/tree/main/observability) | none | 2 | Grafana dashboards as ConfigMaps, and the ConfigMap `telemetry` in namespace `apps` |
 
 Nothing is stored on a persistent volume. Metrics, logs and traces are lost when a pod restarts. Node exporter and Pushgateway are not installed.
 
 ## Data flow
 
 - **Metrics**: Prometheus scrapes every pod with the annotation `prometheus.io/scrape: "true"`, on the port and path in `prometheus.io/port` and `prometheus.io/path`. The [service template](templates.md#telemetry) sets them to port 9090 and `/metrics`. Pod labels become metric labels, so `app.kubernetes.io/name` becomes `app_kubernetes_io_name`. kube-state-metrics adds deployment state, such as available replicas.
-- **Traces**: a service sends spans over OTLP HTTP to `http://otel-collector.observability.svc:4318`. The full profile writes this address to the ConfigMap `telemetry` in namespace `apps`, key `OTEL_EXPORTER_OTLP_ENDPOINT`, from [observability/kustomization.yaml](../observability/kustomization.yaml). A service reads it when its chart sets `telemetry.configMap: telemetry`, as [gitops/apps/hello.yaml](../gitops/apps/hello.yaml) does for `hello`. In the core profile the ConfigMap does not exist, so tracing is off. The collector adds Kubernetes attributes and sends the spans to Tempo over OTLP gRPC.
+- **Traces**: a service sends spans over OTLP HTTP to `http://otel-collector.observability.svc:4318`. The full profile writes this address to the ConfigMap `telemetry` in namespace `apps`, key `OTEL_EXPORTER_OTLP_ENDPOINT`, from [observability/kustomization.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/observability/kustomization.yaml). A service reads it when its chart sets `telemetry.configMap: telemetry`, as [gitops/apps/hello.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/hello.yaml) does for `hello`. In the core profile the ConfigMap does not exist, so tracing is off. The collector adds Kubernetes attributes and sends the spans to Tempo over OTLP gRPC.
 
   The service reads the address only when it starts. `scripts/argocd-bootstrap.sh --profile full` restarts the deployments in `apps` once the ConfigMap exists. A deployment that started before the ConfigMap existed needs a restart:
 
@@ -31,7 +31,7 @@ Nothing is stored on a persistent volume. Metrics, logs and traces are lost when
 
 ## Why the namespace has no platform label
 
-[gitops/namespaces/observability.yaml](../gitops/namespaces/observability.yaml) does not set `app.kubernetes.io/part-of: platform-engineering`. The [cluster policies](policies.md) apply only to namespaces with that label. The stack would not pass them:
+[gitops/namespaces/observability.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/namespaces/observability.yaml) does not set `app.kubernetes.io/part-of: platform-engineering`. The [cluster policies](policies.md) apply only to namespaces with that label. The stack would not pass them:
 
 - The images come from Docker Hub, quay.io and registry.k8s.io, not the platform registry, and are not signed by the images workflow.
 - The collector mounts host paths to read container logs.
@@ -90,7 +90,7 @@ The service writes no log line for `/healthz` and `/readyz`, but the probes stil
 
 ## Dashboards
 
-The Grafana sidecar loads every ConfigMap in namespace `observability` with the label `grafana_dashboard: "1"`. [observability/kustomization.yaml](../observability/kustomization.yaml) generates one from each file in [observability/dashboards](../observability/dashboards). The kustomization sets no namespace for the whole folder: each generator sets its own, so the dashboards go to `observability` and the ConfigMap `telemetry` goes to `apps`.
+The Grafana sidecar loads every ConfigMap in namespace `observability` with the label `grafana_dashboard: "1"`. [observability/kustomization.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/observability/kustomization.yaml) generates one from each file in [observability/dashboards](https://github.com/Franklindot04/platform-engineering/tree/main/observability/dashboards). The kustomization sets no namespace for the whole folder: each generator sets its own, so the dashboards go to `observability` and the ConfigMap `telemetry` goes to `apps`.
 
 To add a dashboard:
 
@@ -102,7 +102,7 @@ The **Services** dashboard shows, for one service: request rate by route and cod
 
 ## Alerts
 
-The rules are in `serverFiles` `alerting_rules.yml` in [gitops/apps-full/prometheus.yaml](../gitops/apps-full/prometheus.yaml). Each alert is per service, by `app_kubernetes_io_name`, for services in namespace `apps`.
+The rules are in `serverFiles` `alerting_rules.yml` in [gitops/apps-full/prometheus.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps-full/prometheus.yaml). Each alert is per service, by `app_kubernetes_io_name`, for services in namespace `apps`.
 
 | Alert | Condition | For | Severity |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ Alertmanager has a single receiver, `null`, so no notifications leave the cluste
 
 ### Tests
 
-[observability/tests/alerts-test.yaml](../observability/tests/alerts-test.yaml) holds `promtool` unit tests: one case where each alert fires and one where it does not. The [observability workflow](../.github/workflows/observability.yml) runs them on pull requests and on `main` when `observability`, the prometheus application or the workflow changes. It also checks that every dashboard file is valid JSON.
+[observability/tests/alerts-test.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/observability/tests/alerts-test.yaml) holds `promtool` unit tests: one case where each alert fires and one where it does not. The [observability workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/observability.yml) runs them on pull requests and on `main` when `observability`, the prometheus application or the workflow changes. It also checks that every dashboard file is valid JSON.
 
 To run the tests locally with `promtool` and `yq`:
 

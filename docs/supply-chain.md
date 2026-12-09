@@ -1,6 +1,6 @@
 # Image supply chain
 
-The [images workflow](../.github/workflows/images.yml) builds, scans, signs and publishes the image for every service that has a Dockerfile under `services`. The reasons for the scanner choice are in [decision record 0004](adr/0004-grype-on-syft-sbom.md).
+The [images workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/images.yml) builds, scans, signs and publishes the image for every service that has a Dockerfile under `services`. The reasons for the scanner choice are in [decision record 0004](adr/0004-grype-on-syft-sbom.md).
 
 ## What runs
 
@@ -78,4 +78,4 @@ A new GHCR package under a personal account starts private. After the first push
 
 The `verify-image-signatures` policy checks the same identity and issuer when a pod is created in a namespace with the platform label. See [cluster policies](policies.md).
 
-The `hello` application runs the signed image by digest. See [gitops/apps/hello.yaml](../gitops/apps/hello.yaml).
+The `hello` application runs the signed image by digest. See [gitops/apps/hello.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/hello.yaml).

@@ -4,12 +4,12 @@ The cloud environment runs the full profile from [ADR 0007](adr/0007-cluster-pro
 
 It has two parts:
 
-- The foundation in [infrastructure/bootstrap](../infrastructure/bootstrap), applied once.
-- The session cluster in [infrastructure/cluster](../infrastructure/cluster), created at the start of every session and destroyed at the end.
+- The foundation in [infrastructure/bootstrap](https://github.com/Franklindot04/platform-engineering/tree/main/infrastructure/bootstrap), applied once.
+- The session cluster in [infrastructure/cluster](https://github.com/Franklindot04/platform-engineering/tree/main/infrastructure/cluster), created at the start of every session and destroyed at the end.
 
 ## What the foundation creates
 
-[infrastructure/bootstrap](../infrastructure/bootstrap) is applied once, by hand, with local state. The session teardown never destroys it.
+[infrastructure/bootstrap](https://github.com/Franklindot04/platform-engineering/tree/main/infrastructure/bootstrap) is applied once, by hand, with local state. The session teardown never destroys it.
 
 | Resource | Purpose |
 | --- | --- |
@@ -82,7 +82,7 @@ You need the gcloud CLI, Terraform 1.17 or later and the GitHub CLI. You need pe
 
 ## GitHub repository secrets
 
-The plan job in the [terraform workflow](../.github/workflows/terraform.yml) reads four repository secrets. The values grant nothing on their own, but they name the project and its resources. As secrets, the runner masks them in the log from the first line, including in the `env` and `with` blocks it prints for each step.
+The plan job in the [terraform workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/terraform.yml) reads four repository secrets. The values grant nothing on their own, but they name the project and its resources. As secrets, the runner masks them in the log from the first line, including in the `env` and `with` blocks it prints for each step.
 
 Set them from the Terraform outputs and the gcloud config. `gh secret set` reads each value from stdin, so it is not printed. Run the commands from the repo root.
 
@@ -110,7 +110,7 @@ The state holds the billing account ID and the budget amount. Do not commit it o
 
 ## What the session cluster creates
 
-[infrastructure/cluster](../infrastructure/cluster) keeps its state in the state bucket under the prefix `cluster`. The bucket is passed at init time with `-backend-config`, so its name is not in the repo.
+[infrastructure/cluster](https://github.com/Franklindot04/platform-engineering/tree/main/infrastructure/cluster) keeps its state in the state bucket under the prefix `cluster`. The bucket is passed at init time with `-backend-config`, so its name is not in the repo.
 
 | Resource | Purpose |
 | --- | --- |
@@ -178,7 +178,7 @@ Spot nodes can be reclaimed at any time. If the node goes away, GKE creates a ne
 
 ## CI
 
-The [terraform workflow](../.github/workflows/terraform.yml) runs on pull requests and on `main` when `infrastructure` or the workflow changes.
+The [terraform workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/terraform.yml) runs on pull requests and on `main` when `infrastructure` or the workflow changes.
 
 The `validate` job checks formatting with `terraform fmt -check -recursive infrastructure`, then runs `terraform init -backend=false` and `terraform validate` in every directory under `infrastructure` that has `.tf` files. It has no cloud credentials.
 

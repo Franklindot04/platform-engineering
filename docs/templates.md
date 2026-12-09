@@ -1,13 +1,13 @@
 # Service templates
 
-The first template is [templates/go-service](../templates/go-service): a Go HTTP service with a Dockerfile and a Helm chart. [services/hello](../services/hello) was created from it.
+The first template is [templates/go-service](https://github.com/Franklindot04/platform-engineering/tree/main/templates/go-service): a Go HTTP service with a Dockerfile and a Helm chart. [services/hello](https://github.com/Franklindot04/platform-engineering/tree/main/services/hello) was created from it.
 
 ## Create a service
 
 There are two ways to create a service. Both give the same result:
 
 - `scripts/new-service.sh <name>` creates the folder in your checkout.
-- The template `Go service` in the [developer portal](portal.md#create-a-service-from-the-portal), defined in [templates/portal-template.yaml](../templates/portal-template.yaml), opens a pull request with the folder.
+- The template `Go service` in the [developer portal](portal.md#create-a-service-from-the-portal), defined in [templates/portal-template.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/templates/portal-template.yaml), opens a pull request with the folder.
 
 The two replacements, first `templates/go-service` with `services/<name>`, then `go-service` with `<name>`, are in both places: in `scripts/new-service.sh` and in the portal action `platform:service:rename`. They must stay the same. A change to one needs the same change to the other.
 
@@ -36,7 +36,7 @@ go vet ./...
 go test ./...
 ```
 
-Add `services/<name>` to the matrix in [.github/workflows/services.yml](../.github/workflows/services.yml), so pull requests build and test it.
+Add `services/<name>` to the matrix in [.github/workflows/services.yml](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/services.yml), so pull requests build and test it.
 
 ## Build and load the image
 
@@ -57,7 +57,7 @@ The script does not create the namespace or the deployment. The Gateway accepts 
 
 ## Deploy through GitOps
 
-Add an Application file under [gitops/apps](../gitops/apps) and list it in [gitops/apps/kustomization.yaml](../gitops/apps/kustomization.yaml). [gitops/apps/hello.yaml](../gitops/apps/hello.yaml) is the example:
+Add an Application file under [gitops/apps](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps) and list it in [gitops/apps/kustomization.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/kustomization.yaml). [gitops/apps/hello.yaml](https://github.com/Franklindot04/platform-engineering/blob/main/gitops/apps/hello.yaml) is the example:
 
 - source: this repo, path `services/<name>/chart`
 - label `follow-root-branch: "true"`, so a branch run with `scripts/argocd-bootstrap.sh <branch>` uses the chart from that branch
@@ -145,7 +145,7 @@ Logs are JSON lines on stdout with `service` and `version`. Each request on the 
 
 ## CI images
 
-The [images workflow](../.github/workflows/images.yml) picks up every service with a Dockerfile under `services`. No change to the workflow is needed for a new service.
+The [images workflow](https://github.com/Franklindot04/platform-engineering/blob/main/.github/workflows/images.yml) picks up every service with a Dockerfile under `services`. No change to the workflow is needed for a new service.
 
 - On pull requests it builds the image, generates an SPDX JSON SBOM and scans it. A critical finding fails the check.
 - On `main` it does the same, then pushes the image to `ghcr.io/<owner>/platform-engineering/<name>:<commit SHA>`, signs it and attaches the SBOM as an attestation.
