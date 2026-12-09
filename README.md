@@ -1,6 +1,6 @@
 # platform-engineering
 
-A platform that will give teams service templates, self-service infrastructure, GitOps deployment, cluster policies, signed images and observability. It will be built on a local kind cluster first, with a cloud cluster added later. The stages below show what exists today and what is planned.
+A platform that gives teams service templates, self-service infrastructure, GitOps deployment, cluster policies, signed images, observability and a developer portal. It runs on a local kind cluster, with a GKE cluster for the full observability profile. The stages below show what exists today and what is still planned.
 
 The guides and decision records are published at <https://franklindot04.github.io/platform-engineering/>.
 
