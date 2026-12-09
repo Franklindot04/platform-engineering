@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found - platform-engineering</title>
+<meta name="robots" content="noindex">
+<script>
+  // This page is served for a missing path at any depth, so relative links need a base:
+  // the project folder on GitHub Pages, or the server root when served locally.
+  (function () {
+    var prefix = "/platform-engineering/";
+    var base = document.createElement("base");
+    base.href = location.pathname.indexOf(prefix) === 0 ? prefix : "/";
+    document.head.appendChild(base);
+  })();
+  // Set the theme before the first paint: a stored pick wins, otherwise follow the system.
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem("theme"); } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body class="page-short">
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="./">platform<span class="ink">/</span>engineering</a>
+    <div class="header-actions">
+      <a class="header-link" href="docs/">Docs</a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="only-dark" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="only-light" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+      </button>
+      <a class="btn header-github" href="https://github.com/Franklindot04/platform-engineering">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="container">
+  <section class="notfound">
+    <p class="eyebrow">Error 404</p>
+    <h1>This page is <span class="ink">not here.</span></h1>
+    <p class="lede">The link may be old, or the page may have moved. The guides now live under docs/.</p>
+    <div class="hero__actions">
+      <a class="btn btn-lg" href="./">Back to the home page</a>
+      <a class="btn-ghost" href="docs/">Open the docs</a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__about">
+      <span class="brand">platform<span class="ink">/</span>engineering</span>
+      <span>Released under the <a href="https://github.com/Franklindot04/platform-engineering/blob/main/LICENSE">MIT License</a>.</span>
+      <span>Project logos are trademarks of their respective owners.</span>
+    </div>
+    <nav class="site-footer__links" aria-label="Footer">
+      <a href="./">Home</a>
+      <a href="docs/">Docs</a>
+      <a href="https://github.com/Franklindot04/platform-engineering">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -2,6 +2,21 @@
 
 The release tags on GitHub carry the details of each release.
 
+## Unreleased
+
+### Added
+
+- Landing page at the root of the Pages site, with light and dark themes and self-hosted fonts (#36)
+- Redirects from the old docs paths to their new place under `/docs/` (#36)
+- An Expand control on each docs diagram that opens it on its own, fitted to the window, with zoom from 25% to 400% and drag to pan (#36)
+
+### Changed
+
+- The docs moved to `/docs/` and have a look that matches the landing page (#36)
+- The landing page content is up to 1320px wide, with a larger hub diagram and paragraphs kept at their old width (#36)
+- On wide screens the docs sidebar sits against the left edge and runs the full height of the window (#36)
+- The docs workflow builds the landing page and the docs into one site with `scripts/build-site.sh`, and checks its links (#36)
+
 ## v1.0.0
 
 ### Added

@@ -2,7 +2,7 @@
 
 A platform that gives teams service templates, self-service infrastructure, GitOps deployment, cluster policies, signed images, observability and a developer portal. It runs on a local kind cluster, with a GKE cluster for the full observability profile. The stages below show what exists today and what is still planned.
 
-The guides and decision records are published at <https://franklindot04.github.io/platform-engineering/>.
+The project has a landing page at <https://franklindot04.github.io/platform-engineering/>. The guides and decision records are published under it at <https://franklindot04.github.io/platform-engineering/docs/>. The landing page source is in [landing](landing), and [scripts/build-site.sh](scripts/build-site.sh) builds the two into one site.
 
 ## Stages
 
@@ -21,6 +21,7 @@ The guides and decision records are published at <https://franklindot04.github.i
 | 11 | Add a cloud environment with Terraform (#11) | Done |
 | 12 | Publish the docs site (#19) | Done |
 | 13 | Write the walkthrough and prepare v1.0.0 (#12) | Done |
+| 14 | Add a landing page and move the docs to /docs/ (#36) | Done |
 
 ## Checks
 
@@ -52,6 +53,7 @@ Except for `catalog`, `docs`, `docs/adr`, `gitops`, `infrastructure`, `observabi
 
 - [docs/adr](docs/adr): decision records (#1)
 - [docs/runbooks](docs/runbooks): runbooks for known problems (#12)
+- [landing](landing): the landing page at the root of the Pages site, with its styles, script, images and fonts (#36)
 - [platform](platform): kind config (#3), Argo CD values (#4)
 - [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8), core and full profiles (#9)
 - [gitops/apps-full](gitops/apps-full): observability applications for the full profile, applied with `root-full` (#9)
@@ -63,7 +65,7 @@ Except for `catalog`, `docs`, `docs/adr`, `gitops`, `infrastructure`, `observabi
 - [portal](portal): developer portal, a Backstage app that runs locally (#10)
 - [catalog](catalog): the portal catalog: group, system, clusters and platform components (#10)
 - [infrastructure](infrastructure): Terraform for the cloud environment on Google Cloud: the foundation and the session cluster (#11)
-- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6), cloud session scripts (#11), portal scripts (#10)
+- [scripts](scripts): link check (#2), cluster scripts (#3), Argo CD bootstrap script (#4), new service and image load scripts (#6), cloud session scripts (#11), portal scripts (#10), site build script (#36)
 
 ## Decisions
 

@@ -27,6 +27,7 @@ dist/
 # Alert rules extracted from gitops/apps-full/prometheus.yaml for promtool tests
 observability/tests/alerting_rules.yml
 
-# Docs site output and its virtual environment
+# Docs site output, the assembled Pages site and the docs virtual environment
 site/
+_site/
 .venv-docs/
