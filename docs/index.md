@@ -4,7 +4,10 @@ A platform for teams that gives them service templates, self-service infrastruct
 
 ## How the docs are organised
 
+- Walkthrough: from an empty laptop to a running, signed and monitored service, in stage order. Start with the [walkthrough](walkthrough.md).
 - Guides: how to set up, run and change each part of the platform, in reading order.
+- Architecture: diagrams of the clusters and the path of a change, on the [architecture](architecture.md) page.
+- Runbooks: symptoms, causes, checks and fixes for known problems, listed in [runbooks](runbooks/README.md).
 - Decision records: why each larger choice was made, and what it rules out.
 
 ## Guides

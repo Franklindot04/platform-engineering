@@ -19,7 +19,8 @@ The guides and decision records are published at <https://franklindot04.github.i
 | 9 | Add metrics, logs and traces (#9) | Done. Runs in the full profile only, checked on the cloud cluster |
 | 10 | Add a developer portal (#10) | Done |
 | 11 | Add a cloud environment with Terraform (#11) | Done |
-| 12 | Write the walkthrough and prepare v1.0.0 (#12) | Planned |
+| 12 | Publish the docs site (#19) | Done |
+| 13 | Write the walkthrough and prepare v1.0.0 (#12) | Done |
 
 ## Checks
 
@@ -43,13 +44,14 @@ The checks are:
 
 ## Local setup
 
-To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md). For the cloud environment on Google Cloud, see [docs/cloud.md](docs/cloud.md). For the developer portal, its catalog and the service template, see [docs/portal.md](docs/portal.md). For how the docs site is built and published, see [docs/docs-site.md](docs/docs-site.md). The local cluster runs the core profile, without the observability stack. See [docs/argocd.md](docs/argocd.md#profiles).
+To create the local cluster, see [docs/local-setup.md](docs/local-setup.md). To install Argo CD on it, see [docs/argocd.md](docs/argocd.md). For the add-ons it installs, see [docs/addons.md](docs/addons.md). To create, build and deploy a service, see [docs/templates.md](docs/templates.md). For how CI builds, scans, signs and publishes images, see [docs/supply-chain.md](docs/supply-chain.md). For the admission rules, see [docs/policies.md](docs/policies.md). For metrics, logs, traces, dashboards and alerts, see [docs/observability.md](docs/observability.md). For the cloud environment on Google Cloud, see [docs/cloud.md](docs/cloud.md). For the developer portal, its catalog and the service template, see [docs/portal.md](docs/portal.md). For how the docs site is built and published, see [docs/docs-site.md](docs/docs-site.md). To go from an empty laptop to a running service in stage order, follow [docs/walkthrough.md](docs/walkthrough.md). For how the parts fit together, see [docs/architecture.md](docs/architecture.md). For known problems and their fixes, see the [runbooks](docs/runbooks/README.md). For what each release added, see [CHANGELOG.md](CHANGELOG.md). The local cluster runs the core profile, without the observability stack. See [docs/argocd.md](docs/argocd.md#profiles).
 
 ## Repo layout
 
 Except for `catalog`, `docs`, `docs/adr`, `gitops`, `infrastructure`, `observability`, `platform`, `policies`, `portal`, `scripts`, `services` and `templates`, each folder holds only a README for now.
 
 - [docs/adr](docs/adr): decision records (#1)
+- [docs/runbooks](docs/runbooks): runbooks for known problems (#12)
 - [platform](platform): kind config (#3), Argo CD values (#4)
 - [gitops](gitops): root application and child applications (#4), add-ons (#5), Kyverno and policies applications (#8), core and full profiles (#9)
 - [gitops/apps-full](gitops/apps-full): observability applications for the full profile, applied with `root-full` (#9)

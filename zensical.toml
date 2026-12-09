@@ -22,6 +22,7 @@ not_in_nav = """
 
 nav = [
   { "Home" = "index.md" },
+  { "Walkthrough" = "walkthrough.md" },
   { "Guides" = [
     { "Local setup" = "local-setup.md" },
     { "Argo CD" = "argocd.md" },
@@ -33,6 +34,14 @@ nav = [
     { "Cloud environment" = "cloud.md" },
     { "Developer portal" = "portal.md" },
     { "Docs site" = "docs-site.md" },
+  ] },
+  { "Architecture" = "architecture.md" },
+  { "Runbooks" = [
+    "runbooks/README.md",
+    "runbooks/cluster-does-not-start.md",
+    "runbooks/argocd-sync-failure.md",
+    "runbooks/policy-rejected-deployment.md",
+    "runbooks/finding-a-trace.md",
   ] },
   { "Decision records" = [
     "adr/README.md",
@@ -74,3 +83,36 @@ toggle.name = "Switch to light mode"
 
 [project.plugins.search]
 enabled = true
+
+# Setting markdown_extensions replaces Zensical's default list, so the whole list is
+# here. It is the default list, with the mermaid fence spelled out: a ```mermaid block
+# is emitted as <pre class="mermaid"> and the theme draws it.
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}

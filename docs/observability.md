@@ -2,7 +2,7 @@
 
 Metrics, alerts, logs, traces and dashboards for services in namespace `apps`. Argo CD installs the stack into namespace `observability` from the applications in [gitops/apps-full](https://github.com/Franklindot04/platform-engineering/tree/main/gitops/apps-full). The decision to run Prometheus without the operator is in [ADR 0006](adr/0006-prometheus-without-the-operator.md).
 
-The stack runs in the full profile only. The local kind cluster runs the core profile, so it has no metrics, logs, traces, dashboards or alerts. The stack is checked on the cloud cluster planned in #11. See [Argo CD](argocd.md#profiles) and [ADR 0007](adr/0007-cluster-profiles.md).
+The stack runs in the full profile only. The local kind cluster runs the core profile, so it has no metrics, logs, traces, dashboards or alerts. The stack is checked on the cloud cluster set up in #11. See [Argo CD](argocd.md#profiles) and [ADR 0007](adr/0007-cluster-profiles.md).
 
 ## Components
 
