@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>platform-engineering: a developer platform you can run, read and verify</title>
+<meta name="description" content="GitOps, signed images, admission policy, observability and a developer portal. It runs on a laptop with kind, with a cloud profile on GKE, and every decision behind it is written down.">
+<link rel="canonical" href="https://franklindot04.github.io/platform-engineering/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="platform-engineering">
+<meta property="og:title" content="A developer platform you can run, read and verify">
+<meta property="og:description" content="GitOps, signed images, admission policy, observability and a developer portal. It runs on a laptop with kind, with a cloud profile on GKE, and every decision behind it is written down.">
+<meta property="og:url" content="https://franklindot04.github.io/platform-engineering/">
+<meta property="og:image" content="https://franklindot04.github.io/platform-engineering/assets/img/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="platform-engineering: a developer platform you can run, read and verify">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A developer platform you can run, read and verify">
+<meta name="twitter:description" content="GitOps, signed images, admission policy, observability and a developer portal. It runs on a laptop with kind, with a cloud profile on GKE, and every decision behind it is written down.">
+<meta name="twitter:image" content="https://franklindot04.github.io/platform-engineering/assets/img/og.png">
+<meta name="twitter:image:alt" content="platform-engineering: a developer platform you can run, read and verify">
+<script>
+  // Set the theme before the first paint: a stored pick wins, otherwise follow the system.
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem("theme"); } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="#overview">platform<span class="ink">/</span>engineering</a>
+    <div class="header-actions">
+      <a class="header-link" href="docs/">Docs</a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="only-dark" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="only-light" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+      </button>
+      <a class="btn header-github" href="https://github.com/Franklindot04/platform-engineering">GitHub</a>
+      <button type="button" class="menu-button" data-menu-toggle aria-expanded="false" aria-controls="side">Menu</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside id="side" class="side" aria-label="Site navigation">
+  <div class="side__intro">
+    <div class="side__title">Documentation</div>
+    <div class="side__lede">Guides, reference and the decisions behind the platform.</div>
+  </div>
+
+  <nav class="side-group" aria-label="On this page">
+    <div class="side-group__head">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+      <span class="side-group__name">On this page</span>
+      <span class="side-group__count">6</span>
+    </div>
+    <div class="side-group__links">
+      <a class="side-link" href="#overview" aria-current="page"><span class="side-link__mark">01</span><span class="side-link__label">Overview</span></a>
+      <a class="side-link" href="#inside" aria-current="false"><span class="side-link__mark">02</span><span class="side-link__label">What's inside</span></a>
+      <a class="side-link" href="#path" aria-current="false"><span class="side-link__mark">03</span><span class="side-link__label">Path of a change</span></a>
+      <a class="side-link" href="#profiles" aria-current="false"><span class="side-link__mark">04</span><span class="side-link__label">Two profiles</span></a>
+      <a class="side-link" href="#decisions" aria-current="false"><span class="side-link__mark">05</span><span class="side-link__label">Decisions</span></a>
+      <a class="side-link" href="#start" aria-current="false"><span class="side-link__mark">06</span><span class="side-link__label">Get started</span></a>
+    </div>
+  </nav>
+
+  <nav class="side-group" aria-label="Guides">
+    <div class="side-group__head">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM20 17v4H6.5A2.5 2.5 0 0 1 4 19.5"></path></svg>
+      <span class="side-group__name">Guides</span>
+      <span class="side-group__count">10</span>
+    </div>
+    <div class="side-group__links">
+      <a class="side-link" href="docs/walkthrough/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Walkthrough</span></a>
+      <a class="side-link" href="docs/local-setup/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Local setup</span></a>
+      <a class="side-link" href="docs/argocd/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Argo CD</span></a>
+      <a class="side-link" href="docs/addons/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Add-ons</span></a>
+      <a class="side-link" href="docs/policies/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Cluster policies</span></a>
+      <a class="side-link" href="docs/supply-chain/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Supply chain</span></a>
+      <a class="side-link" href="docs/templates/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Service templates</span></a>
+      <a class="side-link" href="docs/observability/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Observability</span></a>
+      <a class="side-link" href="docs/cloud/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Cloud environment</span></a>
+      <a class="side-link" href="docs/portal/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Developer portal</span></a>
+    </div>
+  </nav>
+
+  <nav class="side-group" aria-label="Reference">
+    <div class="side-group__head">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+      <span class="side-group__name">Reference</span>
+      <span class="side-group__count">4</span>
+    </div>
+    <div class="side-group__links">
+      <a class="side-link" href="docs/architecture/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Architecture</span></a>
+      <a class="side-link" href="docs/runbooks/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Runbooks</span></a>
+      <a class="side-link" href="docs/adr/" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Decision records</span></a>
+      <a class="side-link" href="https://github.com/Franklindot04/platform-engineering/blob/main/CHANGELOG.md" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Changelog</span></a>
+    </div>
+  </nav>
+
+  <nav class="side-group" aria-label="Project">
+    <div class="side-group__head">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"></path></svg>
+      <span class="side-group__name">Project</span>
+      <span class="side-group__count">2</span>
+    </div>
+    <div class="side-group__links">
+      <a class="side-link" href="https://github.com/Franklindot04/platform-engineering" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Source on GitHub</span></a>
+      <a class="side-link" href="https://github.com/Franklindot04/platform-engineering/releases" aria-current="false"><span class="side-link__mark">·</span><span class="side-link__label">Releases</span></a>
+    </div>
+  </nav>
+</aside>
+
+<main>
+<div class="container">
+
+<section id="overview" class="hero">
+  <div class="hero__text">
+    <p class="eyebrow">Internal developer platform · reference build</p>
+    <h1>A developer platform you can <span class="ink">run, read and verify.</span></h1>
+    <p class="hero__lede">GitOps, signed images, admission policy, observability and a developer portal. It runs on a laptop with kind, with a cloud profile on GKE, and every decision behind it is written down.</p>
+    <div class="hero__actions">
+      <a class="btn btn-lg" href="docs/walkthrough/">Read the walkthrough</a>
+      <a class="btn-ghost" href="https://github.com/Franklindot04/platform-engineering">View on GitHub</a>
+    </div>
+  </div>
+  <figure class="hero__figure">
+    <svg class="hub" role="img" aria-label="The platform at the centre, joined to six parts: golden path, GitOps, supply chain, policy, observability and cloud sessions" viewBox="0 0 600 524">
+      <defs>
+        <filter id="hub-shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="8" stdDeviation="10" style="flood-color: #0B1F1D; flood-opacity: var(--shadow-hub)"></feDropShadow></filter>
+        <filter id="node-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="4" style="flood-color: #0B1215; flood-opacity: var(--shadow-node)"></feDropShadow></filter>
+      </defs>
+      <circle cx="300" cy="262" r="232" style="fill: var(--teal-soft)" opacity="0.42"></circle>
+      <circle cx="300" cy="262" r="232" fill="none" style="stroke: var(--border-strong)" stroke-width="1" opacity="0.5"></circle>
+      <circle class="hub-orbit" cx="300" cy="262" r="176" fill="none" style="stroke: var(--ink)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0.75"></circle>
+      <circle cx="300" cy="262" r="124" fill="none" style="stroke: var(--border-strong)" stroke-width="1" opacity="0.7"></circle>
+      <g style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round"><path d="M300.0 166.0 L300.0 122.0"></path><path d="M383.1 214.0 L421.2 192.0"></path><path d="M383.1 310.0 L421.2 332.0"></path><path d="M300.0 358.0 L300.0 402.0"></path><path d="M216.9 310.0 L178.8 332.0"></path><path d="M216.9 214.0 L178.8 192.0"></path></g>
+      <g style="fill: var(--surface2); stroke: var(--ink)" stroke-width="2"><circle cx="300.0" cy="138.0" r="4.5"></circle><circle cx="407.4" cy="200.0" r="4.5"></circle><circle cx="407.4" cy="324.0" r="4.5"></circle><circle cx="300.0" cy="386.0" r="4.5"></circle><circle cx="192.6" cy="324.0" r="4.5"></circle><circle cx="192.6" cy="200.0" r="4.5"></circle></g>
+      <circle cx="300" cy="262" r="92" fill="none" style="stroke: var(--ink)" stroke-width="1.5" opacity="0.35"></circle>
+      <circle cx="300" cy="262" r="78" style="fill: var(--fill)" filter="url(#hub-shadow)"></circle>
+      <circle cx="300" cy="262" r="70" fill="none" style="stroke: var(--on-fill)" stroke-width="1" opacity="0.28"></circle>
+      <g transform="translate(300 240)" fill="none" style="stroke: var(--on-fill)" stroke-width="2.5" stroke-linecap="round"><circle r="16"></circle><circle r="4.5" style="fill: var(--on-fill); stroke: none"></circle><path d="M0 -6.5 V-16 M6.2 -2 L15.2 -4.9 M3.8 5.3 L9.4 12.9 M-3.8 5.3 L-9.4 12.9 M-6.2 -2 L-15.2 -4.9"></path></g>
+      <text x="300" y="281" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="-0.2" style="fill: var(--on-fill)">Platform</text>
+      <text x="300" y="299" text-anchor="middle" font-size="12" style="fill: var(--on-fill)" opacity="0.85">one repository</text>
+      <g stroke-width="1">
+        <circle cx="300.0" cy="86.0" r="33" style="fill: var(--surface2); stroke: var(--border-strong)" filter="url(#node-shadow)"></circle><circle cx="300.0" cy="86.0" r="26" style="fill: var(--teal-soft)"></circle>
+        <circle cx="452.4" cy="174.0" r="33" style="fill: var(--surface2); stroke: var(--border-strong)" filter="url(#node-shadow)"></circle><circle cx="452.4" cy="174.0" r="26" style="fill: var(--teal-soft)"></circle>
+        <circle cx="452.4" cy="350.0" r="33" style="fill: var(--surface2); stroke: var(--border-strong)" filter="url(#node-shadow)"></circle><circle cx="452.4" cy="350.0" r="26" style="fill: var(--teal-soft)"></circle>
+        <circle cx="300.0" cy="438.0" r="33" style="fill: var(--surface2); stroke: var(--border-strong)" filter="url(#node-shadow)"></circle><circle cx="300.0" cy="438.0" r="26" style="fill: var(--teal-soft)"></circle>
+        <circle cx="147.6" cy="350.0" r="33" style="fill: var(--surface2); stroke: var(--border-strong)" filter="url(#node-shadow)"></circle><circle cx="147.6" cy="350.0" r="26" style="fill: var(--teal-soft)"></circle>
+        <circle cx="147.6" cy="174.0" r="33" style="fill: var(--surface2); stroke: var(--border-strong)" filter="url(#node-shadow)"></circle><circle cx="147.6" cy="174.0" r="26" style="fill: var(--teal-soft)"></circle>
+      </g>
+      <g fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="translate(300.0 86.0) scale(1.05)"><circle cx="-8" cy="8" r="3"></circle><circle cx="8" cy="-8" r="3"></circle><path d="M-8 5 C-8 -4 8 4 8 -5"></path></g>
+        <g transform="translate(452.4 174.0) scale(1.05)"><path d="M-9 -1 A9 9 0 0 1 7 -6"></path><path d="M7 -6 L8 -11 M7 -6 L2 -7"></path><path d="M9 1 A9 9 0 0 1 -7 6"></path><path d="M-7 6 L-8 11 M-7 6 L-2 7"></path></g>
+        <g transform="translate(452.4 350.0) scale(1.05)"><path d="M0 -11 L10 -5.5 V5.5 L0 11 L-10 5.5 V-5.5 Z"></path><path d="M-10 -5.5 L0 0 L10 -5.5"></path><path d="M0 0 V11"></path></g>
+        <g transform="translate(300.0 438.0) scale(1.05)"><path d="M0 -11 L9 -7 V0 C9 6 5 9.5 0 11 C-5 9.5 -9 6 -9 0 V-7 Z"></path><path d="M-4 0 L-1 3 L5 -3"></path></g>
+        <g transform="translate(147.6 350.0) scale(1.05)"><path d="M-10 9 H10"></path><path d="M-9 4 L-3 -2 L1 2 L9 -7"></path><path d="M5 -7 H9 V-3"></path></g>
+        <g transform="translate(147.6 174.0) scale(1.05)"><path d="M-6 7 H6 a5 5 0 0 0 0 -10 a7 7 0 0 0 -13.5 1.2 a4.4 4.4 0 0 0 1.5 8.8 Z"></path></g>
+      </g>
+      <g filter="url(#node-shadow)" style="fill: var(--surface); stroke: var(--border-strong)" stroke-width="1"><rect x="247.0" y="15.0" width="106" height="26" rx="13"></rect><rect x="440.4" y="219.0" width="68" height="26" rx="13"></rect><rect x="417.4" y="395.0" width="114" height="26" rx="13"></rect><rect x="266.0" y="483.0" width="68" height="26" rx="13"></rect><rect x="64.6" y="395.0" width="122" height="26" rx="13"></rect><rect x="61.6" y="219.0" width="128" height="26" rx="13"></rect></g>
+      <g font-size="13" font-weight="600" text-anchor="middle" style="fill: var(--text)"><text x="300.0" y="32.5">Golden path</text><text x="474.4" y="236.5">GitOps</text><text x="474.4" y="412.5">Supply chain</text><text x="300.0" y="500.5">Policy</text><text x="125.6" y="412.5">Observability</text><text x="125.6" y="236.5">Cloud sessions</text></g>
+    </svg>
+  </figure>
+</section>
+
+<section class="stats" aria-label="At a glance">
+  <div class="stats__grid">
+    <div class="stat"><div class="stat__value">14</div><div class="stat__label">stages, all done</div></div>
+    <div class="stat"><div class="stat__value">10</div><div class="stat__label">decision records</div></div>
+    <div class="stat"><div class="stat__value">4</div><div class="stat__label">runbooks</div></div>
+    <div class="stat"><div class="stat__value">Signed</div><div class="stat__label">SBOM, scan and signature per image</div></div>
+    <div class="stat"><div class="stat__value">OIDC</div><div class="stat__label">CI to cloud, no long-lived keys</div></div>
+  </div>
+</section>
+
+<section id="inside" class="section">
+  <p class="eyebrow">What's inside</p>
+  <h2>Six parts that work as one platform.</h2>
+  <div class="cards">
+
+    <a class="card" href="docs/templates/">
+      <span class="card__top">
+        <span class="card__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M17 4a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M4 17C4 8 20 16 20 7"></path></svg></span>
+        <span class="card__num">01</span>
+      </span>
+      <span class="card__title">Golden path</span>
+      <span class="card__body">Start a service from one template, by script or from the portal. Same files, same checks, a pull request at the end.</span>
+      <span class="card__tags">
+        <span class="tag"><img class="wide" src="assets/img/go.svg" alt="" aria-hidden="true">Go</span>
+        <span class="tag"><img src="assets/img/helm.svg" alt="" aria-hidden="true">Helm</span>
+        <span class="tag"><img src="assets/img/backstage.svg" alt="" aria-hidden="true">Backstage</span>
+      </span>
+      <span class="more">Read the guide →</span>
+    </a>
+
+    <a class="card" href="docs/argocd/">
+      <span class="card__top">
+        <span class="card__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11A9 9 0 0 1 19 6M19 6L20 1M19 6L14 5M21 13A9 9 0 0 1 5 18M5 18L4 23M5 18L10 19"></path></svg></span>
+        <span class="card__num">02</span>
+      </span>
+      <span class="card__title">GitOps</span>
+      <span class="card__body">Argo CD runs an app-of-apps with sync waves. Everything in the cluster comes from this repository.</span>
+      <span class="card__tags">
+        <span class="tag"><img src="assets/img/argo-cd.svg" alt="" aria-hidden="true">Argo CD</span>
+        <span class="tag"><img src="assets/img/kubernetes.svg" alt="" aria-hidden="true">Kustomize</span>
+      </span>
+      <span class="more">Read the guide →</span>
+    </a>
+
+    <a class="card" href="docs/supply-chain/">
+      <span class="card__top">
+        <span class="card__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1L22 6.5V17.5L12 23L2 17.5V6.5ZM2 6.5L12 12L22 6.5M12 12V23"></path></svg></span>
+        <span class="card__num">03</span>
+      </span>
+      <span class="card__title">Supply chain</span>
+      <span class="card__body">Every image gets an SBOM, a vulnerability scan and a keyless signature before it ships.</span>
+      <span class="card__tags">
+        <span class="tag"><img src="assets/img/syft.png" alt="" aria-hidden="true">Syft</span>
+        <span class="tag"><img src="assets/img/grype.png" alt="" aria-hidden="true">Grype</span>
+        <span class="tag"><img src="assets/img/cosign.svg" alt="" aria-hidden="true">cosign</span>
+      </span>
+      <span class="more">Read the guide →</span>
+    </a>
+
+    <a class="card" href="docs/policies/">
+      <span class="card__top">
+        <span class="card__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1L21 5V12C21 18 17 21.5 12 23C7 21.5 3 18 3 12V5ZM8 12L11 15L17 9"></path></svg></span>
+        <span class="card__num">04</span>
+      </span>
+      <span class="card__title">Policy</span>
+      <span class="card__body">Kyverno admits signed images from the platform registry, with resources and labels set. Everything else is denied.</span>
+      <span class="card__tags">
+        <span class="tag"><img src="assets/img/kyverno.svg" alt="" aria-hidden="true">Kyverno</span>
+        <span class="tag"><img src="assets/img/kubernetes.svg" alt="" aria-hidden="true">Gateway API</span>
+      </span>
+      <span class="more">Read the guide →</span>
+    </a>
+
+    <a class="card" href="docs/observability/">
+      <span class="card__top">
+        <span class="card__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21H22M3 16L9 10L13 14L21 5M17 5H21V9"></path></svg></span>
+        <span class="card__num">05</span>
+      </span>
+      <span class="card__title">Observability</span>
+      <span class="card__body">Metrics, logs and traces share one trace ID. Dashboards and alert rules are tested in CI.</span>
+      <span class="card__tags">
+        <span class="tag"><img src="assets/img/prometheus.svg" alt="" aria-hidden="true">Prometheus</span>
+        <span class="tag"><img src="assets/img/loki.png" alt="" aria-hidden="true">Loki</span>
+        <span class="tag"><span class="crop" aria-hidden="true"><img src="assets/img/tempo.png" alt=""></span>Tempo</span>
+        <span class="tag"><img src="assets/img/grafana.svg" alt="" aria-hidden="true">Grafana</span>
+      </span>
+      <span class="more">Read the guide →</span>
+    </a>
+
+    <a class="card" href="docs/cloud/">
+      <span class="card__top">
+        <span class="card__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19H18a5 5 0 0 0 0-10a7 7 0 0 0-13.5 1.2a4.4 4.4 0 0 0 1.5 8.8Z"></path></svg></span>
+        <span class="card__num">06</span>
+      </span>
+      <span class="card__title">Cloud sessions</span>
+      <span class="card__body">A GKE cluster created and removed per session with Terraform, a budget alert first and a checked teardown last.</span>
+      <span class="card__tags">
+        <span class="tag"><img src="assets/img/terraform.svg" alt="" aria-hidden="true">Terraform</span>
+        <span class="tag"><img src="assets/img/gke.svg" alt="" aria-hidden="true">GKE</span>
+        <span class="tag"><img src="assets/img/openid.png" alt="" aria-hidden="true">OIDC</span>
+      </span>
+      <span class="more">Read the guide →</span>
+    </a>
+
+  </div>
+</section>
+
+<section id="path" class="section">
+  <p class="eyebrow">Path of a change</p>
+  <h2 style="max-width: 760px">From pull request to a running, observed service.</h2>
+  <p class="lede">Nothing reaches the cluster by hand. A change is checked, built, scanned and signed in CI, then Argo CD applies it from main and Kyverno verifies the signature before the pod starts.</p>
+  <div class="path">
+    <svg class="path-wide" role="img" aria-label="Six steps. In CI: pull request, build, sign. A signed image moves to the cluster. In the cluster: sync, admit, observe" viewBox="0 0 1000 236">
+      <rect x="34" y="6" width="428" height="30" rx="15" style="fill: var(--surface2); stroke: var(--border)"></rect>
+      <rect x="538" y="6" width="428" height="30" rx="15" style="fill: var(--surface2); stroke: var(--border)"></rect>
+      <g font-family="'JetBrains Mono', monospace" font-size="12" letter-spacing="1.2" text-anchor="middle" style="fill: var(--muted)"><text x="248" y="25.5">IN CI</text><text x="752" y="25.5">IN THE CLUSTER</text></g>
+      <path d="M80 100 H920" style="stroke: var(--border-strong)" stroke-width="4" stroke-linecap="round" fill="none"></path>
+      <path d="M584 100 H920" style="stroke: var(--ink)" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55"></path>
+      <g style="fill: var(--line)"><path d="M158 93 L170 100 L158 107 Z"></path><path d="M326 93 L338 100 L326 107 Z"></path><path d="M662 93 L674 100 L662 107 Z"></path><path d="M830 93 L842 100 L830 107 Z"></path></g>
+      <g fill="none" stroke-dasharray="2 5"><circle cx="80" cy="100" r="42" style="stroke: var(--border)"></circle><circle cx="248" cy="100" r="42" style="stroke: var(--border)"></circle><circle cx="416" cy="100" r="42" style="stroke: var(--border)"></circle><circle cx="584" cy="100" r="42" style="stroke: var(--border)"></circle><circle cx="752" cy="100" r="42" style="stroke: var(--ink)"></circle><circle cx="920" cy="100" r="42" style="stroke: var(--border)"></circle></g>
+      <g style="fill: var(--teal-soft)"><circle cx="80" cy="100" r="33"></circle><circle cx="248" cy="100" r="33"></circle><circle cx="416" cy="100" r="33"></circle><circle cx="584" cy="100" r="33"></circle><circle cx="920" cy="100" r="33"></circle></g>
+      <circle cx="752" cy="100" r="33" style="fill: var(--fill)"></circle>
+      <g fill="none" style="stroke: var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="translate(80 100)"><circle cx="-6" cy="-8" r="3"></circle><circle cx="-6" cy="8" r="3"></circle><circle cx="6" cy="-4" r="3"></circle><path d="M-6 -5 V5"></path><path d="M6 -1 Q6 5 -3 7"></path></g>
+        <g transform="translate(248 100)"><path d="M0 -11 L10 -5.5 V5.5 L0 11 L-10 5.5 V-5.5 Z"></path><path d="M-10 -5.5 L0 0 L10 -5.5"></path><path d="M0 0 V11"></path></g>
+        <g transform="translate(416 100)"><path d="M-9 10 L-5 -1 L4 -10 L10 -4 L1 5 Z"></path><path d="M-9 10 L-2 3"></path><circle cx="1" cy="-2" r="1.6"></circle></g>
+        <g transform="translate(584 100)"><path d="M-9 -1 A9 9 0 0 1 7 -6"></path><path d="M7 -6 L8 -11 M7 -6 L2 -7"></path><path d="M9 1 A9 9 0 0 1 -7 6"></path><path d="M-7 6 L-8 11 M-7 6 L-2 7"></path></g>
+        <g transform="translate(920 100)"><path d="M-10 8 H10"></path><path d="M-8 4 L-3 -2 L1 2 L8 -7"></path></g>
+      </g>
+      <g transform="translate(752 100)" fill="none" style="stroke: var(--on-fill)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -11 L9 -7 V0 C9 6 5 9.5 0 11 C-5 9.5 -9 6 -9 0 V-7 Z"></path><path d="M-4 0 L-1 3 L5 -3"></path></g>
+      <rect x="452" y="88" width="96" height="24" rx="12" style="fill: var(--fill)"></rect>
+      <text x="500" y="104.5" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--on-fill)">signed image</text>
+      <g text-anchor="middle">
+        <g font-family="'JetBrains Mono', monospace" font-size="13" style="fill: var(--ink)"><text x="80" y="170">01</text><text x="248" y="170">02</text><text x="416" y="170">03</text><text x="584" y="170">04</text><text x="752" y="170">05</text><text x="920" y="170">06</text></g>
+        <g font-size="17" font-weight="600" style="fill: var(--text)"><text x="80" y="194">Pull request</text><text x="248" y="194">Build</text><text x="416" y="194">Sign</text><text x="584" y="194">Sync</text><text x="752" y="194">Admit</text><text x="920" y="194">Observe</text></g>
+        <g font-size="13" style="fill: var(--muted)"><text x="80" y="216">lint · policy · alerts</text><text x="248" y="216">image · SBOM · scan</text><text x="416" y="216">keyless signature</text><text x="584" y="216">Argo CD from main</text><text x="752" y="216">Kyverno verifies</text><text x="920" y="216">one trace ID</text></g>
+      </g>
+    </svg>
+    <svg class="path-narrow" role="img" aria-label="Six steps. In CI: pull request, build, sign. A signed image moves to the cluster. In the cluster: sync, admit, observe" viewBox="0 0 340 760">
+      <g font-family="'JetBrains Mono', monospace" font-size="12" letter-spacing="1.2" style="fill: var(--muted)"><text x="0" y="16">IN CI</text><text x="0" y="420">IN THE CLUSTER</text></g>
+      <path d="M44 72 V714" style="stroke: var(--border-strong)" stroke-width="4" stroke-linecap="round" fill="none"></path>
+      <path d="M44 474 V714" style="stroke: var(--ink)" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55"></path>
+      <rect x="64" y="381" width="104" height="24" rx="12" style="fill: var(--fill)"></rect><circle cx="44" cy="393" r="6" style="fill: var(--fill)"></circle><text x="116" y="397.5" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--on-fill)">signed image</text>
+      <circle cx="44" cy="72" r="32" style="fill: var(--teal-soft)"></circle>
+      <g transform="translate(44 72)" fill="none" style="stroke: var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="-8" r="3"></circle><circle cx="-6" cy="8" r="3"></circle><circle cx="6" cy="-4" r="3"></circle><path d="M-6 -5 V5"></path><path d="M6 -1 Q6 5 -3 7"></path></g>
+      <text x="92" y="69" font-size="17" font-weight="600" style="fill: var(--text)"><tspan font-family="'JetBrains Mono', monospace" font-size="13" font-weight="400" style="fill: var(--ink)">01  </tspan>Pull request</text>
+      <text x="92" y="89" font-size="14" style="fill: var(--muted)">lint · policy · alert rule tests</text>
+      <circle cx="44" cy="192" r="32" style="fill: var(--teal-soft)"></circle>
+      <g transform="translate(44 192)" fill="none" style="stroke: var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -11 L10 -5.5 V5.5 L0 11 L-10 5.5 V-5.5 Z"></path><path d="M-10 -5.5 L0 0 L10 -5.5"></path><path d="M0 0 V11"></path></g>
+      <text x="92" y="189" font-size="17" font-weight="600" style="fill: var(--text)"><tspan font-family="'JetBrains Mono', monospace" font-size="13" font-weight="400" style="fill: var(--ink)">02  </tspan>Build</text>
+      <text x="92" y="209" font-size="14" style="fill: var(--muted)">image · SBOM · vulnerability scan</text>
+      <circle cx="44" cy="312" r="32" style="fill: var(--teal-soft)"></circle>
+      <g transform="translate(44 312)" fill="none" style="stroke: var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 10 L-5 -1 L4 -10 L10 -4 L1 5 Z"></path><path d="M-9 10 L-2 3"></path><circle cx="1" cy="-2" r="1.6"></circle></g>
+      <text x="92" y="309" font-size="17" font-weight="600" style="fill: var(--text)"><tspan font-family="'JetBrains Mono', monospace" font-size="13" font-weight="400" style="fill: var(--ink)">03  </tspan>Sign</text>
+      <text x="92" y="329" font-size="14" style="fill: var(--muted)">keyless signature, SBOM attested</text>
+      <circle cx="44" cy="474" r="32" style="fill: var(--teal-soft)"></circle>
+      <g transform="translate(44 474)" fill="none" style="stroke: var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -1 A9 9 0 0 1 7 -6"></path><path d="M7 -6 L8 -11 M7 -6 L2 -7"></path><path d="M9 1 A9 9 0 0 1 -7 6"></path><path d="M-7 6 L-8 11 M-7 6 L-2 7"></path></g>
+      <text x="92" y="471" font-size="17" font-weight="600" style="fill: var(--text)"><tspan font-family="'JetBrains Mono', monospace" font-size="13" font-weight="400" style="fill: var(--ink)">04  </tspan>Sync</text>
+      <text x="92" y="491" font-size="14" style="fill: var(--muted)">Argo CD applies it from main</text>
+      <circle cx="44" cy="594" r="32" style="fill: var(--fill)"></circle>
+      <g transform="translate(44 594)" fill="none" style="stroke: var(--on-fill)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -11 L9 -7 V0 C9 6 5 9.5 0 11 C-5 9.5 -9 6 -9 0 V-7 Z"></path><path d="M-4 0 L-1 3 L5 -3"></path></g>
+      <text x="92" y="591" font-size="17" font-weight="600" style="fill: var(--text)"><tspan font-family="'JetBrains Mono', monospace" font-size="13" font-weight="400" style="fill: var(--ink)">05  </tspan>Admit</text>
+      <text x="92" y="611" font-size="14" style="fill: var(--muted)">Kyverno verifies the signature</text>
+      <circle cx="44" cy="714" r="32" style="fill: var(--teal-soft)"></circle>
+      <g transform="translate(44 714)" fill="none" style="stroke: var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 8 H10"></path><path d="M-8 4 L-3 -2 L1 2 L8 -7"></path></g>
+      <text x="92" y="711" font-size="17" font-weight="600" style="fill: var(--text)"><tspan font-family="'JetBrains Mono', monospace" font-size="13" font-weight="400" style="fill: var(--ink)">06  </tspan>Observe</text>
+      <text x="92" y="731" font-size="14" style="fill: var(--muted)">metrics, logs, traces, one ID</text>
+    </svg>
+  </div>
+</section>
+
+<section id="profiles" class="section">
+  <p class="eyebrow">Two profiles</p>
+  <h2>The same repository, two cluster sizes.</h2>
+  <div class="profiles">
+
+    <div class="profile">
+      <div class="profile__head">
+        <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="44" height="44" rx="12" style="fill: var(--teal-soft); stroke: none"></rect><rect x="12" y="14" width="24" height="16" rx="2"></rect><path d="M9 34 H39"></path></svg>
+        <div><div class="profile__name">Laptop</div><div class="profile__kind">kind · core profile</div></div>
+      </div>
+      <p>One kind node for fast feedback on the platform parts that change most.</p>
+      <div class="chips">
+        <span class="chip"><img src="assets/img/argo-cd.svg" alt="" aria-hidden="true">Argo CD</span>
+        <span class="chip"><img src="assets/img/kubernetes.svg" alt="" aria-hidden="true">Gateway API</span>
+        <span class="chip"><img src="assets/img/traefik.png" alt="" aria-hidden="true">Traefik</span>
+        <span class="chip"><img src="assets/img/cert-manager.svg" alt="" aria-hidden="true">cert-manager</span>
+        <span class="chip"><img src="assets/img/kyverno.svg" alt="" aria-hidden="true">Kyverno</span>
+        <span class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L19 6 V11 C19 16 15.5 19.5 12 21 C8.5 19.5 5 16 5 11 V6 Z M9 12 L11 14 L15 10"></path></svg>policies</span>
+        <span class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z M4 7.5 L12 12 L20 7.5 M12 12 V21"></path></svg>hello</span>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div class="profile__head">
+        <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="44" height="44" rx="12" style="fill: var(--teal-soft); stroke: none"></rect><path d="M17 32 H32 a6 6 0 0 0 0 -12 a8.5 8.5 0 0 0 -16.5 1.5 a5.2 5.2 0 0 0 1.5 10.5 Z"></path></svg>
+        <div><div class="profile__name">GKE session cluster</div><div class="profile__kind">GKE · full profile</div></div>
+      </div>
+      <p>Everything in core, plus the observability stack, created and removed per session.</p>
+      <div class="chips">
+        <span class="chip"><img src="assets/img/argo-cd.svg" alt="" aria-hidden="true">Argo CD</span>
+        <span class="chip"><img src="assets/img/kubernetes.svg" alt="" aria-hidden="true">Gateway API</span>
+        <span class="chip"><img src="assets/img/traefik.png" alt="" aria-hidden="true">Traefik</span>
+        <span class="chip"><img src="assets/img/cert-manager.svg" alt="" aria-hidden="true">cert-manager</span>
+        <span class="chip"><img src="assets/img/kyverno.svg" alt="" aria-hidden="true">Kyverno</span>
+        <span class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L19 6 V11 C19 16 15.5 19.5 12 21 C8.5 19.5 5 16 5 11 V6 Z M9 12 L11 14 L15 10"></path></svg>policies</span>
+        <span class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z M4 7.5 L12 12 L20 7.5 M12 12 V21"></path></svg>hello</span>
+        <span class="chips__rule">Added in the full profile</span>
+        <span class="chip"><img src="assets/img/prometheus.svg" alt="" aria-hidden="true">Prometheus</span>
+        <span class="chip"><img src="assets/img/prometheus.svg" alt="" aria-hidden="true">Alertmanager</span>
+        <span class="chip"><img src="assets/img/loki.png" alt="" aria-hidden="true">Loki</span>
+        <span class="chip"><span class="crop" aria-hidden="true"><img src="assets/img/tempo.png" alt=""></span>Tempo</span>
+        <span class="chip"><img src="assets/img/opentelemetry.svg" alt="" aria-hidden="true">OTel Collector</span>
+        <span class="chip"><img src="assets/img/grafana.svg" alt="" aria-hidden="true">Grafana</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="decisions" class="section decisions">
+  <div class="decisions__intro">
+    <p class="eyebrow">Decisions</p>
+    <h2>The reasoning is written down.</h2>
+    <p class="lede">Each choice has a decision record: the context, the options weighed and what it costs.</p>
+    <a class="decisions__all" href="docs/adr/">All decision records →</a>
+  </div>
+  <div class="decisions__list">
+    <a class="adr" href="docs/adr/0001-local-cluster-first/"><span class="adr__num">0001</span><span>Local cluster first</span></a>
+    <a class="adr" href="docs/adr/0002-argo-cd-over-flux/"><span class="adr__num">0002</span><span>Argo CD over Flux</span></a>
+    <a class="adr" href="docs/adr/0003-traefik-with-gateway-api/"><span class="adr__num">0003</span><span>Traefik with Gateway API</span></a>
+    <a class="adr" href="docs/adr/0004-grype-on-syft-sbom/"><span class="adr__num">0004</span><span>Grype on a Syft SBOM</span></a>
+    <a class="adr" href="docs/adr/0005-kyverno-for-admission-policy/"><span class="adr__num">0005</span><span>Kyverno for admission policy</span></a>
+    <a class="adr" href="docs/adr/0006-prometheus-without-the-operator/"><span class="adr__num">0006</span><span>Prometheus without the operator</span></a>
+    <a class="adr" href="docs/adr/0007-cluster-profiles/"><span class="adr__num">0007</span><span>Cluster profiles</span></a>
+    <a class="adr" href="docs/adr/0008-gke-zonal-cluster-with-spot-nodes/"><span class="adr__num">0008</span><span>GKE zonal cluster with Spot nodes</span></a>
+    <a class="adr" href="docs/adr/0009-portal-outside-the-cluster/"><span class="adr__num">0009</span><span>Portal outside the cluster</span></a>
+    <a class="adr" href="docs/adr/0010-zensical-for-the-docs-site/"><span class="adr__num">0010</span><span>Zensical for the docs site</span></a>
+  </div>
+</section>
+
+<section id="start" class="start">
+  <div class="start__box">
+    <div class="start__text">
+      <h2>Try it on your laptop.</h2>
+      <p class="lede">The walkthrough covers every step, with the output to expect.</p>
+      <p class="start__need">You need</p>
+      <div class="chips">
+        <span class="prereq"><img class="wide only-light" src="assets/img/docker-light.svg" alt="" aria-hidden="true"><img class="wide only-dark" src="assets/img/docker-dark.svg" alt="" aria-hidden="true">Docker</span>
+        <span class="prereq"><img class="wide" src="assets/img/kind.svg" alt="" aria-hidden="true">kind</span>
+        <span class="prereq"><img src="assets/img/kubernetes.svg" alt="" aria-hidden="true">kubectl</span>
+        <span class="prereq"><img src="assets/img/helm.svg" alt="" aria-hidden="true">helm</span>
+      </div>
+      <a class="btn btn-lg start__cta" href="docs/walkthrough/">Start the walkthrough</a>
+    </div>
+    <div class="terminal">
+      <div class="terminal__bar">
+        <span class="terminal__dots" aria-hidden="true"><span style="background: #FF5F57"></span><span style="background: #FEBC2E"></span><span style="background: #28C840"></span></span>
+        <span class="terminal__title">zsh — platform-engineering</span>
+        <button type="button" class="copy-button" data-copy><span aria-live="polite">Copy</span></button>
+      </div>
+<pre><span class="prompt" aria-hidden="true">$</span> <span data-cmd>git clone https://github.com/Franklindot04/platform-engineering.git</span>
+<span class="prompt" aria-hidden="true">$</span> <span data-cmd>cd platform-engineering</span>
+<span class="prompt" aria-hidden="true">$</span> <span data-cmd>scripts/cluster-up.sh</span>
+<span class="comment"># platform-control-plane   Ready
+</span><span class="prompt" aria-hidden="true">$</span> <span data-cmd>scripts/argocd-bootstrap.sh</span>
+<span class="comment"># 11 of 11 applications Synced, Healthy</span></pre>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__about">
+      <span class="brand">platform<span class="ink">/</span>engineering</span>
+      <span>Built by <a class="strong" href="https://github.com/Franklindot04">Ajero Franklin</a></span>
+      <span>Released under the <a href="https://github.com/Franklindot04/platform-engineering/blob/main/LICENSE">MIT License</a>.</span>
+      <span>Project logos are trademarks of their respective owners.</span>
+    </div>
+    <nav class="site-footer__links" aria-label="Footer">
+      <a href="docs/">Docs</a>
+      <a href="docs/architecture/">Architecture</a>
+      <a href="docs/runbooks/">Runbooks</a>
+      <a href="https://github.com/Franklindot04/platform-engineering/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/Franklindot04/platform-engineering/releases">Releases</a>
+      <a href="https://github.com/Franklindot04/platform-engineering">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
