@@ -3,7 +3,9 @@
 [project]
 site_name = "platform-engineering"
 site_description = "Guides and decision records for the platform."
-site_url = "https://franklindot04.github.io/platform-engineering/"
+# The docs are served under /docs/ of the Pages site; the landing page is at the root.
+# scripts/build-site.sh puts the two together.
+site_url = "https://franklindot04.github.io/platform-engineering/docs/"
 repo_url = "https://github.com/Franklindot04/platform-engineering"
 repo_name = "Franklindot04/platform-engineering"
 edit_uri = "edit/main/docs/"
@@ -15,12 +17,21 @@ exclude_docs = """
 /requirements.txt
 """
 
+# The look that matches the landing page: colours, the dark sidebar and the
+# self-hosted fonts. See docs/stylesheets/theme.css.
+extra_css = ["stylesheets/theme.css"]
+
+# Adds an Expand control to each diagram and opens it in an overlay.
+# See docs/javascripts/diagram-zoom.js.
+extra_javascript = ["javascripts/diagram-zoom.js"]
+
 # The ADR template is linked from the ADR list but is not a page to read.
 not_in_nav = """
 /adr/template.md
 """
 
 nav = [
+  { "Project home" = "../" },
   { "Home" = "index.md" },
   { "Walkthrough" = "walkthrough.md" },
   { "Guides" = [
@@ -60,6 +71,8 @@ nav = [
 
 [project.theme]
 language = "en"
+# The fonts are self-hosted in docs/stylesheets/fonts, so the theme loads none.
+font = false
 features = [
   "content.code.copy",
   "navigation.footer",
@@ -72,14 +85,22 @@ features = [
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to light mode"
+
+# The logo in the header links to the landing page, one level above the docs.
+[project.extra]
+homepage = "../"
 
 [project.plugins.search]
 enabled = true

@@ -1,0 +1,685 @@
+/* Docs look that matches the landing page: ash grey and charcoal page colours, a teal
+   accent, a dark sidebar, Inter for text and JetBrains Mono for code. The fonts are
+   self-hosted next to this file, so the theme's own web font loading is turned off in
+   zensical.toml. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/InterVariable-Italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Medium.woff2") format("woff2");
+}
+
+:root {
+  --md-text-font: "Inter";
+  --md-code-font: "JetBrains Mono";
+}
+
+/* Light scheme */
+[data-md-color-scheme="default"] {
+  --pe-bg: #E3E5E8;
+  --pe-header: #ECEEF0;
+  --pe-surface: #F3F4F6;
+  --pe-border: #C9CED4;
+  --pe-text: #1B2027;
+  --pe-muted: #4A5260;
+  --pe-ink: #0E6B64;
+  --pe-on-ink: #FFFFFF;
+  --pe-teal-soft: #DCEFEC;
+  --pe-side-bg: #26303A;
+  --pe-side-rule: #3C4753;
+  --pe-side-text: #D6DCE3;
+  --pe-side-strong: #FFFFFF;
+  --pe-side-title: #A5B0BC;
+  --pe-side-hover: #38424D;
+  --pe-footer: #D2D6DB;
+
+  --md-default-bg-color: var(--pe-bg);
+  --md-default-bg-color--light: rgba(227, 229, 232, 0.7);
+  --md-default-bg-color--lighter: rgba(227, 229, 232, 0.3);
+  --md-default-bg-color--lightest: rgba(227, 229, 232, 0.12);
+  --md-default-fg-color: var(--pe-text);
+  --md-default-fg-color--light: rgba(27, 32, 39, 0.68);
+  --md-default-fg-color--lighter: rgba(27, 32, 39, 0.36);
+  --md-default-fg-color--lightest: rgba(27, 32, 39, 0.08);
+  --md-typeset-color: var(--pe-text);
+  --md-code-bg-color: #F3F4F6;
+  --md-code-fg-color: #262B33;
+}
+
+/* Dark scheme */
+[data-md-color-scheme="slate"] {
+  --pe-bg: #2B2F36;
+  --pe-header: #30353C;
+  --pe-surface: #343941;
+  --pe-border: #474D57;
+  --pe-text: #ECEFF3;
+  --pe-muted: #B3BAC4;
+  --pe-ink: #5EEAD4;
+  --pe-on-ink: #0B2E2A;
+  --pe-teal-soft: #2C4A46;
+  --pe-side-bg: #17191D;
+  --pe-side-rule: #2C3037;
+  --pe-side-text: #C9CED6;
+  --pe-side-strong: #F1F3F5;
+  --pe-side-title: #8F97A3;
+  --pe-side-hover: #2A2F36;
+  --pe-footer: #24282E;
+
+  --md-default-bg-color: var(--pe-bg);
+  --md-default-bg-color--light: rgba(43, 47, 54, 0.7);
+  --md-default-bg-color--lighter: rgba(43, 47, 54, 0.3);
+  --md-default-bg-color--lightest: rgba(43, 47, 54, 0.12);
+  --md-default-fg-color: var(--pe-text);
+  --md-default-fg-color--light: rgba(236, 239, 243, 0.68);
+  --md-default-fg-color--lighter: rgba(236, 239, 243, 0.36);
+  --md-default-fg-color--lightest: rgba(236, 239, 243, 0.08);
+  --md-typeset-color: var(--pe-text);
+  --md-code-bg-color: #1E2126;
+  --md-code-fg-color: #D5DAE0;
+}
+
+/* The teal accent in both schemes */
+[data-md-color-primary="custom"],
+[data-md-color-accent="custom"] {
+  --md-primary-fg-color: var(--pe-ink);
+  --md-primary-fg-color--light: var(--pe-ink);
+  --md-primary-fg-color--dark: var(--pe-ink);
+  --md-primary-bg-color: var(--pe-on-ink);
+  --md-primary-bg-color--light: var(--pe-on-ink);
+  --md-accent-fg-color: var(--pe-ink);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--pe-ink) 14%, transparent);
+  --md-accent-bg-color: var(--pe-on-ink);
+  --md-accent-bg-color--light: var(--pe-on-ink);
+  --md-typeset-a-color: var(--pe-ink);
+}
+
+body {
+  background-color: var(--pe-bg);
+}
+
+/* Header */
+
+.md-header {
+  background-color: var(--pe-header);
+  color: var(--pe-text);
+  border-bottom: 1px solid var(--pe-border);
+  box-shadow: none;
+}
+
+.md-header__topic:first-child {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+}
+
+/* Dark sidebar on wide screens, and the drawer on narrow ones */
+
+/* On wide screens the sidebar box is short and its scroll area holds the nav, so
+   both get the dark background. */
+.md-sidebar--primary,
+.md-sidebar--primary .md-sidebar__scrollwrap {
+  background-color: var(--pe-side-bg);
+  color: var(--pe-side-text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.md-sidebar--primary .md-sidebar__scrollwrap {
+  border-radius: 10px;
+  padding-top: 0.4rem;
+}
+
+.md-sidebar--primary .md-nav__title {
+  background-color: var(--pe-side-bg);
+  color: var(--pe-side-title);
+  box-shadow: none;
+}
+
+.md-sidebar--primary .md-nav__link,
+.md-sidebar--primary .md-nav__item--section > .md-nav__link {
+  color: var(--pe-side-text);
+}
+
+.md-sidebar--primary .md-nav__item--section > .md-nav__link,
+.md-sidebar--primary .md-nav__item--section > label.md-nav__link {
+  color: var(--pe-side-title);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.md-sidebar--primary .md-nav__link[href]:hover:not(.md-nav__link--active),
+.md-sidebar--primary .md-nav__link[href]:focus:not(.md-nav__link--active),
+.md-sidebar--primary .md-nav__link[for]:hover:not(.md-nav__link--active),
+.md-sidebar--primary .md-nav__link[for]:focus:not(.md-nav__link--active) {
+  color: var(--pe-side-strong);
+  background-color: var(--pe-side-hover);
+}
+
+.md-sidebar--primary .md-nav__item .md-nav__link--active,
+.md-sidebar--primary .md-nav__item .md-nav__link--active:hover {
+  color: var(--pe-on-ink);
+  background-color: var(--pe-ink);
+  font-weight: 600;
+}
+
+.md-sidebar--primary .md-nav__source {
+  background-color: var(--pe-side-bg);
+  color: var(--pe-side-strong);
+  border-top: 1px solid var(--pe-side-rule);
+}
+
+.md-sidebar--primary .md-nav__button,
+.md-sidebar--primary .md-nav__icon {
+  color: var(--pe-side-title);
+}
+
+/* Desktop layout (the theme's 76.25em breakpoint, where the left sidebar is shown):
+   the theme centres everything in a fixed-width column. Instead, the dark sidebar
+   sits against the left edge and runs the full height of the window below the
+   header, as on the landing page. The content area fills the rest of the width:
+   the article starts 48px after the sidebar, and "On this page" sits 48px from
+   the right edge, with the same gap between them. The article grows with the
+   window; paragraphs and lists stop at 1000px so lines stay readable, while code
+   blocks, tables and diagrams use the full width. Narrower screens keep the
+   theme's drawer. */
+@media screen and (min-width: 76.25em) {
+  .md-header__inner.md-grid,
+  .md-main__inner.md-grid {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .md-main__inner.md-grid {
+    margin-top: 0;
+  }
+
+  .md-sidebar--primary {
+    align-self: flex-start;
+    height: calc(100vh - 2.4rem - 1px);
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    height: 100% !important;
+    margin: 0;
+    padding-top: 1rem;
+    border-radius: 0;
+  }
+
+  .md-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    padding-top: 1.5rem;
+  }
+
+  /* Specific enough to win over the theme's own article margins. */
+  .md-main .md-main__inner.md-grid > .md-content > .md-content__inner.md-typeset {
+    margin-left: 48px;
+    margin-right: 48px;
+  }
+
+  .md-content__inner > p,
+  .md-content__inner > ul,
+  .md-content__inner > ol,
+  .md-content__inner > dl,
+  .md-content__inner > blockquote,
+  .md-content__inner > .admonition,
+  .md-content__inner > details {
+    max-width: 1000px;
+  }
+
+  .md-sidebar--secondary {
+    margin-right: 48px;
+    padding-top: 2.6rem;
+  }
+}
+
+/* Content */
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  color: var(--pe-text);
+  letter-spacing: -0.02em;
+}
+
+.md-typeset h1 {
+  font-weight: 800;
+}
+
+.md-typeset a {
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--pe-border);
+}
+
+.md-typeset code {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.md-typeset table:not([class]) {
+  background-color: var(--pe-surface);
+  border-color: var(--pe-border);
+}
+
+.md-typeset .admonition,
+.md-typeset details {
+  background-color: var(--pe-surface);
+}
+
+/* Footer */
+
+.md-footer,
+.md-footer-meta {
+  background-color: var(--pe-footer);
+  color: var(--pe-text);
+}
+
+.md-footer-meta {
+  border-top: 1px solid var(--pe-border);
+}
+
+.md-footer a,
+.md-footer-meta a {
+  color: var(--pe-text);
+}
+
+/* Diagrams before they are drawn. The page holds each diagram's source in a
+   pre.mermaid block until the drawing replaces it. Just before drawing, the theme
+   clears the block's class to class="", so the rules match that state too (ordinary
+   code blocks have no class attribute). While scripts run, the source is hidden and
+   a quiet card of about the drawn size stands in, so the page does not jump. With
+   scripts off, the source shows as written. diagram-zoom.js adds .dz-source to a
+   block that is still not drawn after a while, to show it again. */
+
+.md-typeset :is(pre.mermaid, pre[class=""]) {
+  --dz-width: 100%;
+  --dz-height: 12rem;
+  --dz-ratio: auto;
+  --dz-top: 0.75rem;
+}
+
+/* On narrow screens the Expand control sits in a row above the drawn diagram (2rem
+   tall with its border, then a 0.3rem gap), so the placeholder leaves that row free. */
+@media (max-width: 767.98px) {
+  .md-typeset :is(pre.mermaid, pre[class=""]) {
+    --dz-top: calc(0.75rem + 2.3rem + 2px);
+  }
+}
+
+/* Sizes of the drawn diagrams on the architecture page: the two wide ones scale with
+   the column, the tall one is drawn at its natural 384 x 1530. */
+.md-typeset #local-cluster-core-profile + :is(pre.mermaid, pre[class=""]) {
+  --dz-height: auto;
+  --dz-ratio: 4.4;
+}
+
+.md-typeset #cloud-additions-full-profile + :is(pre.mermaid, pre[class=""]) {
+  --dz-height: auto;
+  --dz-ratio: 4;
+}
+
+.md-typeset #path-of-a-change + :is(pre.mermaid, pre[class=""]) {
+  --dz-width: min(100%, 384px);
+  --dz-height: auto;
+  --dz-ratio: 384 / 1530;
+  /* Tall: put the words near the top, where the reader first sees the card. */
+  --dz-align: flex-start;
+  --dz-pad: 6rem 0 0;
+}
+
+@media (scripting: enabled) {
+  .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source) {
+    display: flex;
+    align-items: var(--dz-align, center);
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--dz-width);
+    height: var(--dz-height);
+    aspect-ratio: var(--dz-ratio);
+    margin: var(--dz-top) 0 0.75rem;
+    padding: var(--dz-pad, 0);
+    overflow: hidden;
+    background-color: var(--pe-surface);
+    border: 1px solid var(--pe-border);
+    border-radius: 12px;
+  }
+
+  .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source) > code {
+    display: none;
+  }
+
+  .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source)::before {
+    content: "Loading diagram…";
+    font-family: var(--md-text-font-family);
+    font-size: 0.7rem;
+    color: var(--pe-muted);
+  }
+}
+
+/* The same for browsers without the scripting query, once the theme marks the page
+   with .js. */
+.js .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source) {
+  display: flex;
+  align-items: var(--dz-align, center);
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--dz-width);
+  height: var(--dz-height);
+  aspect-ratio: var(--dz-ratio);
+  margin: var(--dz-top) 0 0.75rem;
+  padding: var(--dz-pad, 0);
+  overflow: hidden;
+  background-color: var(--pe-surface);
+  border: 1px solid var(--pe-border);
+  border-radius: 12px;
+}
+
+.js .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source) > code {
+  display: none;
+}
+
+.js .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source)::before {
+  content: "Loading diagram…";
+  font-family: var(--md-text-font-family);
+  font-size: 0.7rem;
+  color: var(--pe-muted);
+}
+
+/* A slow fade of the words, only for visitors who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .md-typeset :is(pre.mermaid, pre[class=""]):not(.dz-source)::before {
+    animation: dz-wait 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes dz-wait {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* Zoomable diagrams (javascripts/diagram-zoom.js) */
+
+.dz {
+  position: relative;
+  margin: 1em 0;
+}
+
+.dz > .mermaid {
+  margin: 0;
+  cursor: zoom-in;
+}
+
+.dz-expand {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  font: inherit;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--pe-ink);
+  background-color: var(--pe-surface);
+  border: 1px solid var(--pe-border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.dz-expand:hover,
+.dz-expand:focus-visible {
+  opacity: 1;
+  border-color: var(--pe-ink);
+}
+
+/* On narrow screens the control sits above the diagram, so it covers none of it. */
+@media (max-width: 767.98px) {
+  .dz {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dz-expand {
+    position: static;
+    order: -1;
+    align-self: flex-end;
+    margin-bottom: 0.3rem;
+  }
+}
+
+/* The backdrop is solid page colour, so the page behind cannot be read. */
+.dz-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--pe-bg);
+  color: var(--pe-text);
+  cursor: zoom-out;
+}
+
+.dz-bar {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dz-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--pe-surface);
+  border: 1px solid var(--pe-border);
+  border-radius: 8px;
+}
+
+.dz-btn,
+.dz-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pe-text);
+  background-color: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dz-btn:hover {
+  background-color: var(--pe-teal-soft);
+}
+
+.dz-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dz-btn[aria-disabled="true"]:hover {
+  background-color: transparent;
+}
+
+.dz-level {
+  min-width: 3.4em;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dz-close {
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  background-color: var(--pe-surface);
+  border: 1px solid var(--pe-border);
+  border-radius: 8px;
+}
+
+.dz-close:hover {
+  border-color: var(--pe-ink);
+}
+
+.dz-overlay .dz-btn:focus-visible,
+.dz-overlay .dz-close:focus-visible {
+  outline: 2px solid #14B8A6;
+  outline-offset: 2px;
+}
+
+/* The stage is an inset panel: the diagram zooms, scrolls and pans inside it only.
+   Its margin is a frame of backdrop that the diagram never covers, with a band at
+   the top for the toolbar, so there is always somewhere to click, even at 400%.
+   A click anywhere but on the diagram card or the toolbar closes the overlay: the
+   frame, and the empty part of the panel around a smaller diagram. */
+.dz-stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: block;
+  min-height: 0;
+  margin: 76px 48px 48px;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+  background-color: color-mix(in srgb, var(--pe-surface) 35%, var(--pe-bg));
+  border: 1px solid var(--pe-border);
+  border-radius: 12px;
+  cursor: zoom-out;
+}
+
+.dz-bar {
+  cursor: default;
+}
+
+.dz-stage:focus-visible {
+  outline: 2px solid #14B8A6;
+  outline-offset: -4px;
+}
+
+.dz-stage--pan,
+.dz-stage--pan .dz-frame,
+.dz-stage--pan .dz-host {
+  cursor: grab;
+}
+
+.dz-stage--panning,
+.dz-stage--panning .dz-frame,
+.dz-stage--panning .dz-host {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* The diagram card. The script sets the left and top margins that centre it. */
+.dz-frame {
+  position: relative;
+  margin: 0;
+  box-sizing: border-box;
+  background-color: var(--pe-surface);
+  border: 1px solid var(--pe-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+  cursor: default;
+}
+
+.dz-host {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  margin: 0;
+  transform-origin: 0 0;
+  cursor: default;
+}
+
+@media (max-width: 599.98px) {
+  .dz-stage {
+    margin: 76px 16px 16px;
+    padding: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dz-overlay--open {
+    animation: dz-fade 0.16s ease-out;
+  }
+
+  @keyframes dz-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Keyboard focus, as on the landing page */
+
+a:focus-visible,
+button:focus-visible,
+label:focus-visible {
+  outline: 2px solid #14B8A6;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
