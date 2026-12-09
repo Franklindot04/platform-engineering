@@ -9,6 +9,7 @@ The release tags on GitHub carry the details of each release.
 - Landing page at the root of the Pages site, with light and dark themes and self-hosted fonts (#36)
 - Redirects from the old docs paths to their new place under `/docs/` (#36)
 - An Expand control on each docs diagram that opens it on its own, fitted to the window, with zoom from 25% to 400% and drag to pan (#36)
+- A tab icon on the landing page and the docs, with an Apple touch icon and a web app manifest for the landing page (#38)
 
 ### Changed
 
